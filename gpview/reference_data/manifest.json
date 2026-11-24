@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "generator": "tools/generate_references.py",
+  "generator_sha256": "7f656d138a08409cb53420138e74df8c2bfc05f97b7d182dc9f51e3a3a664579",
+  "software": {
+    "pyscf": "2.15.1",
+    "numpy": "2.5.5"
+  },
+  "cases": [
+    "h2",
+    "water",
+    "oh"
+  ],
+  "files": {
+    "h2/alpha.txt": "01cfd03ba173e70e62cc9a42fe0ef74715c3c1c07fd50b7a6b663df13d4237cf",
+    "h2/beta.txt": "01cfd03ba173e70e62cc9a42fe0ef74715c3c1c07fd50b7a6b663df13d4237cf",
+    "h2/overlap.txt": "4f2c4ff4cec5e661bab3925f7ca5e6470c2da8ef2b197c6e4edcfe08be2f2000",
+    "h2/reference.json": "1489b7f306d2d74d7c201d4d6a617f0c36171310697b8c6a4e14b056ff5f95e6",
+    "h2/wavefunction.fchk": "db9705baaa56ce6a10bbd339f99bc58eebb9bf82c5726195303883edc982cacb",
+    "oh/alpha.txt": "d15b3b115bd2feb45023877fb6146aacd952c857563b484fba9366f34a8a37a4",
+    "oh/beta.txt": "215a0523b4427acd9d3c30731f597b3ac1eb8b5074ea0cfce743f4bdc26be69d",
+    "oh/overlap.txt": "e3dc1870b1899d542687c0a59e92c87b6db42da05f5242a4d90d61dfc42595a6",
+    "oh/reference.json": "a87b42ad12c08099a48ef1b77558399839d5bec6cd8a9c7b975dbea04560a566",
+    "oh/wavefunction.fchk": "af23e878a584733a969e80279e9ad02aa8ce91f03c18f8094ed81a0118365bcf",
+    "water/alpha.txt": "54cf2ed6b1136066afd75de9986232fb107491cc51358de9c876412411f79757",
+    "water/beta.txt": "54cf2ed6b1136066afd75de9986232fb107491cc51358de9c876412411f79757",
+    "water/overlap.txt": "4244a6110f635d9000c9b4f0ab627ed55fe2f34abc954d472e9eeb6ce476c12f",
+    "water/reference.json": "b59300df612ddfc7bcd42a606ad93ea2180d9862edc5ffec68bc625ed27381f0",
+    "water/wavefunction.fchk": "a692c9a688aad8ab26e60db6c569cfada6f61b02718434084597df8782f9b731"
+  }
+}

@@ -1,0 +1,5 @@
+# Only needed to regenerate fixtures; ordinary tests use the frozen data.
+pyscf==2.15.1
+h5py==3.16.0
+numpy==2.5.5
+scipy==1.18.1

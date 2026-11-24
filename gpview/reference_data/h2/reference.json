@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "name": "Hydrogen",
+  "basis": "STO-3G",
+  "method": "RHF",
+  "geometry_angstrom": "H 0 0 -0.37; H 0 0 0.37",
+  "scf_converged": true,
+  "total_energy_hartree": -1.1167593073964255,
+  "electrons": 2,
+  "alpha_electrons": 1,
+  "beta_electrons": 1,
+  "atomic_numbers": [
+    1,
+    1
+  ],
+  "nbasis": 2,
+  "blocks": [
+    1,
+    1
+  ],
+  "orbital": 1,
+  "occupations": [
+    2.0,
+    0.0
+  ],
+  "orbital_energies": [
+    -0.5785538598315288,
+    0.6711434919142518
+  ],
+  "points_bohr": [
+    [
+      0.17,
+      -0.23,
+      0.31
+    ],
+    [
+      0.8,
+      0.4,
+      -0.6
+    ],
+    [
+      -0.7,
+      0.3,
+      0.9
+    ],
+    [
+      1.3,
+      -1.1,
+      0.2
+    ]
+  ],
+  "density_alpha": [
+    0.12605521897346877,
+    0.03975938733695544,
+    0.04283823708143909,
+    0.00749224307868505
+  ],
+  "density_beta": [
+    0.12605521897346877,
+    0.03975938733695544,
+    0.04283823708143909,
+    0.00749224307868505
+  ],
+  "orbital_squared": [
+    0.12605521897346877,
+    0.039759387336955436,
+    0.04283823708143908,
+    0.007492243078685048
+  ],
+  "mayer": [
+    [
+      0.0,
+      1.0
+    ],
+    [
+      1.0,
+      0.0
+    ]
+  ],
+  "quadrature_electron_count": 2.000000000025493,
+  "grid": {
+    "counts": [
+      40,
+      40,
+      40
+    ],
+    "origin_bohr": [
+      -6.0,
+      -6.0,
+      -6.0
+    ],
+    "step_bohr": 0.3,
+    "density_integral": 1.9999972783946791,
+    "orbital_squared_integral": 0.9999986391973396
+  },
+  "tolerances": {
+    "density_rtol": 2e-06,
+    "density_atol": 2e-08,
+    "matrix_atol": 2e-08,
+    "cube_integral_atol": 5e-05,
+    "quadrature_electron_atol": 1e-05
+  }
+}

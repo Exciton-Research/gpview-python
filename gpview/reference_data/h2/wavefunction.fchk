@@ -1,0 +1,35 @@
+PySCF reference: h2
+SP RHF STO-3G
+Number of atoms                            I   2
+Charge                                     I   0
+Multiplicity                               I   1
+Number of electrons                        I   2
+Number of alpha electrons                  I   1
+Number of beta electrons                   I   1
+Number of basis functions                  I   2
+Total Energy                               R   -1.1167593073964255e+00
+Atomic numbers                             I   N=            2
+1 1
+Nuclear charges                            R   N=            2
+1.0000000000000000e+00 1.0000000000000000e+00
+Current cartesian coordinates              R   N=            6
+0.0000000000000000e+00 0.0000000000000000e+00 -6.9919866608907288e-01 0.0000000000000000e+00 0.0000000000000000e+00
+6.9919866608907288e-01
+Shell types                                I   N=            2
+0 0
+Number of primitives per shell             I   N=            2
+3 3
+Shell to atom map                          I   N=            2
+1 2
+Primitive exponents                        R   N=            6
+3.4252509099999999e+00 6.2391373000000006e-01 1.6885539999999999e-01 3.4252509099999999e+00 6.2391373000000006e-01
+1.6885539999999999e-01
+Contraction coefficients                   R   N=            6
+1.5432897070298393e-01 5.3532814243847326e-01 4.4463454202535485e-01 1.5432897070298393e-01 5.3532814243847326e-01
+4.4463454202535485e-01
+Alpha MO coefficients                      R   N=            4
+5.4884227508869787e-01 5.4884227508869765e-01 1.2124519201795332e+00 -1.2124519201795332e+00
+Alpha Orbital Energies                     R   N=            2
+-5.7855385983152885e-01 6.7114349191425182e-01
+Total SCF Density                          R   N=            3
+6.0245568584907583e-01 6.0245568584907561e-01 6.0245568584907538e-01

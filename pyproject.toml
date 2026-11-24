@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gpview"
-version = "0.2.0"
+version = "0.2.1"
 description = "Wavefunction analysis and molecular visualization"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.23", "scipy>=1.9"]
@@ -16,5 +16,8 @@ visualization = ["vtk>=9.4", "matplotlib>=3.7", "Pillow>=9", "imageio-ffmpeg>=0.
 gpview-view = "gpview.cli:main"
 gpview-analyze = "gpview.analysis:main"
 
-[tool.setuptools]
-packages = ["gpview"]
+[tool.setuptools.packages.find]
+include = ["gpview*"]
+
+[tool.setuptools.package-data]
+gpview = ["reference_data/manifest.json", "reference_data/*/*.json", "reference_data/*/*.fchk", "reference_data/*/*.txt"]

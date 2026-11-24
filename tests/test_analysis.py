@@ -221,7 +221,7 @@ class NumericalTests(unittest.TestCase):
         np.testing.assert_allclose(fchk_wfx._phase_rows([[1., 1.e-7, -1.e-7]]), [[1., 0., 0.]])
 
     def test_end_to_end_wavefunction_and_density_cube(self):
-        from gpview.cubes import read_cube
+        from gpview.cubeio import read_cube
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root/"he.fchk"
@@ -230,6 +230,6 @@ class NumericalTests(unittest.TestCase):
             main(["grid", str(root/"he.wfx"), "--job", "density", "-o", str(root/"he.cub")])
             cube = read_cube(root/"he.cub")
             # Integral over a normalized doubly occupied s primitive.
-            integral = cube.values.sum() * .3**3
+            integral = sum(cube.values) * .3**3
             self.assertAlmostEqual(integral, 2, places=5)
-            self.assertEqual(cube.values.shape, (40, 40, 40))
+            self.assertEqual(cube.counts, (40, 40, 40))
