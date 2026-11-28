@@ -1,0 +1,120 @@
+"""Real Qt/VTK integration checks; run with GPVIEW_QT_TESTS=1 on a display."""
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+import gpview
+
+DATA = Path(gpview.__file__).with_name('reference_data')
+
+
+@unittest.skipUnless(os.environ.get('GPVIEW_QT_TESTS') == '1', 'Requires Qt/VTK and GPVIEW_QT_TESTS=1 on a display')
+class DesktopTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from PySide6.QtWidgets import QApplication
+        from PySide6.QtTest import QTest
+        cls.app = QApplication.instance() or QApplication([])
+        cls.app.setQuitOnLastWindowClosed(False)
+        cls.QTest = QTest
+
+    def setUp(self):
+        from gpview.qt_window import MainWindow
+        self.temporary = tempfile.TemporaryDirectory()
+        self.directory = Path(self.temporary.name)
+        self.window = MainWindow()
+        self.window.show_error = lambda text: self.fail(text)
+        self.window.show()
+        self.app.processEvents()
+
+    def tearDown(self):
+        self.window.close()
+        self.window.deleteLater()
+        self.app.processEvents()
+        self.temporary.cleanup()
+
+    def wait_analysis(self):
+        import time
+        deadline = time.monotonic()+30
+        while self.window.running and time.monotonic() < deadline:
+            self.QTest.qWait(10)
+        self.assertFalse(self.window.running, self.window.log.toPlainText())
+        return self.window.last_analysis_ok
+
+    def test_embedded_molecule_trajectory_and_failure_preserve_view(self):
+        source = self.directory/'trajectory.xyz'
+        source.write_text('2\n\nH 0 0 0\nH 1 0 0\n2\n\nH 0 0 0\nH 2 0 0\n')
+        self.window.load_path(source)
+        self.assertIs(self.window.scene.window, self.window.vtk_widget.GetRenderWindow())
+        self.assertEqual(self.window.scene.count, 2)
+        self.window.frame.setValue(2)
+        self.assertEqual(self.window.scene.index, 1)
+        image = np.asarray(self.window.scene.image())
+        self.assertGreater(float(np.std(image)), 5)
+        previous = self.window.scene
+        broken = self.directory/'broken.xyz'; broken.write_text('2\ncomment\nH 0 0 0\n')
+        with self.assertRaises(ValueError):
+            self.window.load_path(broken)
+        self.assertIs(self.window.scene, previous)
+
+    def test_fchk_grid_pipeline_is_async_and_preserves_analysis_source(self):
+        from PySide6.QtCore import QTimer
+        from gpview.cubeio import read_cube
+        source = DATA/'water/wavefunction.fchk'
+        self.window.load_path(source)
+        output = self.directory/'density.cub'
+        self.window.output.setText(str(output))
+        ticks = []
+        heartbeat = QTimer(self.window); heartbeat.setInterval(5)
+        heartbeat.timeout.connect(lambda: ticks.append(1)); heartbeat.start()
+        self.window.run_analysis()
+        self.assertTrue(self.window.running)
+        self.assertTrue(self.wait_analysis(), self.window.log.toPlainText())
+        heartbeat.stop()
+        self.assertGreater(len(ticks), 2)
+        self.assertEqual(self.window.process.program(), sys.executable)
+        self.assertEqual(self.window.process.arguments()[:3], ['-m','gpview','analyze'])
+        self.assertEqual(self.window.source.text(), str(source))
+        cube = read_cube(output)
+        ref = json.loads((DATA/'water/reference.json').read_text())
+        self.assertEqual(cube.counts, (40,40,40))
+        sampled_integral = sum(cube.values) * .3**3
+        self.assertAlmostEqual(sampled_integral, ref['grid']['density_integral'], delta=5e-5)
+        self.assertTrue(output.with_name('density.source.wfx').exists())
+
+    def test_bond_order_uses_python_and_populates_matrix_view(self):
+        self.window.analysis.setCurrentIndex(self.window.analysis.findData('bond-order'))
+        self.window.source.setText(str(DATA/'water/wavefunction.fchk'))
+        self.window.fields['overlap'].setText(str(DATA/'water/overlap.txt'))
+        self.window.output.setText(str(self.directory/'mayer.txt'))
+        self.window.run_analysis()
+        self.assertTrue(self.wait_analysis(), self.window.log.toPlainText())
+        expected = json.loads((DATA/'water/reference.json').read_text())['mayer']
+        np.testing.assert_allclose(self.window.table.model().values, expected, atol=2e-8)
+        self.assertEqual(self.window.views.currentWidget(), self.window.table)
+
+    def test_cancel_stops_the_python_pipeline(self):
+        self.window.source.setText(str(DATA/'water/wavefunction.fchk'))
+        self.window.output.setText(str(self.directory/'cancelled.cub'))
+        self.window.run_analysis()
+        self.QTest.qWait(20)
+        self.window.cancel_analysis()
+        self.assertFalse(self.wait_analysis())
+        self.assertTrue(self.window.cancelled)
+        self.assertFalse(self.window.queue)
+        self.assertTrue(self.window.run_button.isEnabled())
+
+    def test_spectral_plot_uses_the_shared_python_kernel(self):
+        source = self.directory/'energies.txt'
+        source.write_text('1.0\n2.0\n')
+        self.window.plot_request = 'dos', source
+        self.window.redraw_plot()
+        from gpview.spectra import broaden
+        expected_x, expected_y = broaden(np.array([1.,2.]), np.array([1.,1.]), .01, 'gaussian')
+        curve = self.window.plot_canvas.figure.axes[0].lines[0]
+        np.testing.assert_allclose(curve.get_xdata(), expected_x)
+        np.testing.assert_allclose(curve.get_ydata(), expected_y)

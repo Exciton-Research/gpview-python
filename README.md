@@ -2,9 +2,26 @@
 
 GPView computes molecular orbitals, natural orbitals, density grids, bond orders and transition-density properties from Gaussian wavefunctions. It also displays molecular structures, Gaussian cube fields, transition-density matrices, spectra, and GPV-ESMD trajectories from Python. The 3D views use VTK. The charts use Matplotlib. Each view can open interactively or write an image.
 
+The application and analysis implementation are Python, using NumPy/SciPy and the Python Qt/VTK bindings. The original C++ application is not a runtime dependency; it is used separately for offline validation and benchmarking.
+
 This package is the shared calculation backend for the sibling `gpview-agent` terminal application. Both require Python 3.10 or newer. The agent depends on GPView 0.2.x and uses its conversion, linear algebra, grid, RWF, density-matrix, cube-reading and spectral routines directly. Install both from this directory with `python -m pip install -e . -e ../gpview-agent`. The agent's browser views do not require the optional VTK/Matplotlib dependencies. `gpview` starts the agent, `gpview-analyze` runs this package's calculation CLI, and `gpview-view` opens its desktop views.
 
-## Run
+## Qt desktop
+
+```sh
+python -m pip install ".[desktop]"
+gpview-gui
+gpview-gui molecule.fchk
+python -m gpview gui orbital.cub
+```
+
+The desktop uses PySide6 Qt Widgets with an embedded VTK viewport. It opens local H2, water and OH examples, molecular structures and trajectories, wavefunctions, single or paired cubes, and numeric matrices. View controls include atom labels, representations, cube fields, signed isovalues, opacity, wireframe, bounds, orientation axes and frame playback. The Plots menu embeds the existing matrix, DOS, spectrum and optimization plots in Qt.
+
+The Analysis tab runs FCHK conversion, NO/NDO/NTO, grid generation, bond orders, transition-density analysis and RWF extraction through the same Python backend as `gpview-analyze`. A grid requested from an FCHK first creates a WFX in a separate Python stage. Calculations run in Python subprocesses so the Qt event loop stays responsive; Cancel stops the active process and pending stages. Existing outputs require confirmation, and selected input files cannot be overwritten. Results appear in the viewport, matrix table, log and output-file list. Unrestricted FCHK inputs are detected when converting for a grid; choose the appropriate alpha, beta, total or spin field for the intended analysis.
+
+Qt/VTK need a graphical desktop and a working OpenGL driver. A local startup/render check is `gpview-gui --smoke-test desktop.png`; it saves the full interface and a separate viewport PNG. Run the interactive integration tests on a display with `GPVIEW_QT_TESTS=1 python -m unittest discover -s tests -p test_desktop.py -v`. These checks exercise real Python jobs, cancellation, trajectories, tables and plots. Headless numerical installations do not need Qt or VTK.
+
+## Command-line views
 
 From this directory, use Python 3.10 or newer in a virtual environment.
 

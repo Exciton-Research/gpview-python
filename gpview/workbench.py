@@ -39,6 +39,8 @@ def analysis_plan(command, source, output, options=None):
     """
     if command not in COMMAND_OPTIONS:
         raise ValueError(f'Unknown analysis: {command}')
+    if not str(source).strip() or not str(output).strip():
+        raise ValueError('Select both an input file and an output location')
     source = Path(source).expanduser().resolve()
     output = Path(output).expanduser().resolve()
     options = dict(options or {})

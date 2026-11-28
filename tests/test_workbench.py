@@ -41,6 +41,7 @@ class WorkbenchTests(unittest.TestCase):
                  ('no', source, 'results', {}),
                  ('nto', source, 'results', {'source': 'cis'}),
                  ('transition', source, 'tdm.txt', {}),
+                 ('no', source, '', {}),
                  ('grid', source, 'out.txt', {})]
         for command, source, output, options in cases:
             with self.subTest(command=command), self.assertRaises(ValueError):

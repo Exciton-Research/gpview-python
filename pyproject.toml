@@ -4,17 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gpview"
-version = "0.2.1"
+version = "0.2.2"
 description = "Wavefunction analysis and molecular visualization"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.23", "scipy>=1.9"]
 
 [project.optional-dependencies]
 visualization = ["vtk>=9.4", "matplotlib>=3.7", "Pillow>=9", "imageio-ffmpeg>=0.5"]
+desktop = ["PySide6-Essentials>=6.8", "vtk>=9.4", "matplotlib>=3.7", "Pillow>=9", "imageio-ffmpeg>=0.5"]
 
 [project.scripts]
 gpview-view = "gpview.cli:main"
 gpview-analyze = "gpview.analysis:main"
+gpview-gui = "gpview.desktop:main"
 
 [tool.setuptools.packages.find]
 include = ["gpview*"]
