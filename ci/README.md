@@ -1,10 +1,10 @@
 # Installed-package integration checks
 
-Both repositories have the same `.github/workflows/integration.yml`. Pushes and pull requests test the current repository's event commit with the companion's `main`. Manual runs accept `companion-ref` for coordinated branches, tags or commits. Both shared-backend changes must be available in the selected refs. The workflow builds sdists and wheels from those sdists, installs the wheels and runs tests outside the source trees. It does not publish or deploy.
+These scripts run locally. This repository must not contain `.github/workflows/` or create bot-authored commits. Build sdists and wheels, install the wheels, and run checks outside the source trees. Commit completed milestones using the existing Git identity and push directly to `main` only when requested.
 
-The numerical matrix covers Python 3.10, 3.12 and 3.14 without VTK, Matplotlib or PySCF. A separate Python 3.12 job includes desktop dependencies and visualization tests. The Python 3.12 numerical job checks the generated HTML in Chromium: atoms, isosurfaces, level control, 2D/3D switching, zoom, reset and a mobile viewport. HTTP requests are blocked. Wheels, cubes, pages, screenshots and reports are retained as artifacts for seven days.
+The numerical checks need no VTK, Matplotlib or PySCF. Install the optional desktop dependencies for visualization tests. The Chromium checker exercises atoms, isosurfaces, level control, 2D/3D switching, zoom, reset and a mobile viewport, with HTTP requests blocked. Store the generated wheels, cubes, pages, screenshots and reports locally.
 
-If the companion repository is private, configure the Actions secret `GPVIEW_CI_TOKEN` with read access to both repositories. Otherwise the normal workflow token suffices. No write access is needed. Fork pull requests have GitHub's normal secret restrictions. See [checkout's private companion instructions](https://github.com/actions/checkout#checkout-multiple-repos-private).
+Use matching local checkouts or wheels for the Python core and agent.
 
 ## Run locally
 

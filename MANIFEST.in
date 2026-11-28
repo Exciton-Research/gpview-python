@@ -1,4 +1,3 @@
 recursive-include tools *.py *.txt *.md
 recursive-include ci *.py *.mjs *.md
 recursive-include tests *.py *.cpp
-include .github/workflows/integration.yml
