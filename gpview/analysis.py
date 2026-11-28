@@ -40,6 +40,9 @@ def parser():
             c.add_argument("--quality", choices=(0, 1, 2), type=int, default=2)
             c.add_argument("--orbital", type=int, default=1)
             c.add_argument("--method", choices=("SCF", "CI"), default="SCF")
+            c.add_argument("--engine", choices=("numpy", "scalar"), default="numpy",
+                           help="batched NumPy evaluation or the scalar reference implementation")
+            c.add_argument("--batch-size", type=int, default=1024, help="maximum voxels per NumPy batch")
         if name == "bond-order":
             c.add_argument("--kind", choices=("mayer", "wiberg", "mulliken"), default="mayer")
             c.add_argument("--alpha")
@@ -77,7 +80,8 @@ def run(a):
         return orbitals.natural_transition_unrestricted(a.path, a.overlap, a.output, a.nstates,
                                                         a.nfc, a.nfv, a.noa, a.nva, a.nob, a.nvb)
     if a.command == "grid":
-        return wfx_cube(a.path, a.output, a.job, a.quality, a.orbital, a.method)
+        return wfx_cube(a.path, a.output, a.job, a.quality, a.orbital, a.method,
+                        engine=a.engine, batch_size=a.batch_size)
     if a.command == "rwf":
         return extract_record(a.path, a.output, a.record, a.nbasis, a.nstates,
                               a.mseek, a.noa, a.nob, a.nva, a.nvb)

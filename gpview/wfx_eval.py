@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import re
 from pathlib import Path
+import numpy as np
 
 from gpview.angular import anglp0, anglpdx, anglpdxdx, anglpdy, anglpdydy, anglpdz, anglpdzdz
 
@@ -207,7 +208,14 @@ def evaluate_grid(
     orbital: int = 1,
     choice: int = 0,
     method: str = "SCF",
+    *,
+    engine: str = "numpy",
+    batch_size: int = 1024,
 ) -> list[float]:
+    if engine not in ("numpy", "scalar"):
+        raise ValueError("grid engine must be numpy or scalar")
+    if not isinstance(batch_size, int) or batch_size < 1:
+        raise ValueError("batch_size must be a positive integer")
     if not 1 <= orbital <= len(wfx.occupations):
         raise ValueError("orbital index is out of range")
     if job == "transition" and orbital == len(wfx.occupations):
@@ -223,6 +231,32 @@ def evaluate_grid(
             if occupation >= 0.00001:
                 filled = index + 1
     values: list[float] = []
+    if engine == "numpy":
+        # Keep the original angular polynomials, orbital accumulation order,
+        # spin branches, and thresholds. Only the independent voxels are batched.
+        derivatives = 2 if job.startswith("laplacian") else 1 if job.startswith("gradient") else 0
+        operators = [("value", anglp0)]
+        if derivatives:
+            operators += [("dx", anglpdx), ("dy", anglpdy), ("dz", anglpdz)]
+        if derivatives == 2:
+            operators += [("dxx", anglpdxdx), ("dyy", anglpdydy), ("dzz", anglpdzdz)]
+        for start in range(0, nx * ny * nz, batch_size):
+            indices = np.arange(start, min(start + batch_size, nx * ny * nz))
+            x = origin[0] + (indices // (ny * nz)) * step
+            y = origin[1] + ((indices // nz) % ny) * step
+            z = origin[2] + (indices % nz) * step
+            amplitudes = {name: [] for name, _ in operators}
+            for primitive, shell in enumerate(wfx.types):
+                dx = x - geometry["x0"][primitive]
+                dy = y - geometry["y0"][primitive]
+                dz = z - geometry["z0"][primitive]
+                exponent = geometry["exponent"][primitive]
+                gaussian = np.exp(exponent * (dx * dx + dy * dy + dz * dz))
+                for name, operator in operators:
+                    amplitudes[name].append(operator(shell, dx, dy, dz, exponent) * gaussian)
+            result = _voxel(wfx, job, amplitudes, nprim, filled, orbital, choice, method)
+            values.extend(np.broadcast_to(result, indices.shape).tolist())
+        return values
     for i in range(nx):
         x = origin[0] + i * step
         for j in range(ny):
@@ -259,6 +293,10 @@ def _psi(coefficients: list[float], column: int, amplitudes: list[float]) -> flo
     return _dot(coefficients, column * len(amplitudes), amplitudes)
 
 
+def _sqrt(value):
+    return np.sqrt(value) if isinstance(value, np.ndarray) else math.sqrt(value)
+
+
 def density_value(wfx, job, amplitudes, method="SCF"):
     """Evaluate a density/derivative using the corresponding C++ branch."""
     filled = wfx.alpha_electrons or wfx.electrons // 2
@@ -290,7 +328,7 @@ def _gradient_sum(wfx: Wfx, amplitudes: dict[str, list[float]], count: int, offs
         gy = 2.0 * occupation * psi * dy
         gz = 2.0 * occupation * psi * dz
         total += gx * gx + gy * gy + gz * gz
-    return math.sqrt(total)
+    return _sqrt(total)
 
 
 def _laplacian_sum(wfx: Wfx, amplitudes: dict[str, list[float]], count: int, offset: int, sign: float) -> float:
@@ -339,7 +377,7 @@ def _voxel(
             gy = 2.0 * occupation * psi * dy
             gz = 2.0 * occupation * psi * dz
             total += gx * gx + gy * gy + gz * gz
-        return math.sqrt(total)
+        return _sqrt(total)
     if job == "laplacian":
         total = 0.0
         for index in range(filled):
@@ -550,7 +588,8 @@ def write_wfx_cube(path: Path, wfx: Wfx, geometry: dict, values: list[float], or
     path.write_text("\n".join(lines) + "\n")
 
 
-def wfx_cube(path: str, output: str, job: str, quality: int = 2, orbital: int = 1, method: str = "SCF") -> dict:
+def wfx_cube(path: str, output: str, job: str, quality: int = 2, orbital: int = 1, method: str = "SCF",
+             *, engine: str = "numpy", batch_size: int = 1024) -> dict:
     if quality not in STEPS:
         raise ValueError("quality must be 0, 1 or 2")
     if method not in ("SCF", "CI"):
@@ -565,7 +604,8 @@ def wfx_cube(path: str, output: str, job: str, quality: int = 2, orbital: int = 
     wfx = Wfx(path)
     directory = Path(output).parent
     geometry = grid_geometry(wfx, quality, directory)
-    values = evaluate_grid(wfx, job, quality, directory, orbital, method=method)
+    values = evaluate_grid(wfx, job, quality, directory, orbital, method=method,
+                           engine=engine, batch_size=batch_size)
     orbital_id = orbital if job in ("orbital", "hole-particle", "transition") else 0
     write_wfx_cube(Path(output), wfx, geometry, values, orbital_id)
     return {

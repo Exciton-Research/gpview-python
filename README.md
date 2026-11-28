@@ -53,7 +53,9 @@ NO eigenvalues descend. NDO eigenvalues ascend. NTO output retains the legacy pa
 
 The grid is in bohr with legacy quality levels 0, 1 and 2 corresponding to steps of 0.9, 0.6 and 0.3. The minimum grid has 40 points per axis. An optional `local.lpar` file in the cube output directory supplies Cartesian coordinates defining a local region.
 
-The numerical reference is the checked-in `gpview-cpp/src`, read alongside [GPView 1.2 Software Manual](../GPView/GPView-1.2-Software-Manual.pdf), especially pages 19–40. SciPy uses the standard LAPACK drivers (`dsyev`, `dgesvd`) selected by Armadillo's `"std"` routines. NO/NDO retain the C++ sequence: diagonalize `R D R`, save `U.T R C.T` as the MO rotation, then multiply that rotation by `C` in the WFX writer, where `R = sqrt(S)`. The Python port preserves C++ scaling, ordering, thresholds and spin-block conventions.
+Grid evaluation uses bounded NumPy batches of 1,024 voxels by default. The same Python angular polynomials, orbital accumulation order, spin conventions, and thresholds are used by both implementations. Use `gpview-analyze grid ... --engine scalar` to run the original scalar Python evaluator for comparison, or `--batch-size N` to control batch memory. Neither engine calls the C++ program.
+
+The numerical reference is the checked-in `gpview-cpp/src`, read alongside the GPView 1.2 Software Manual, especially pages 19–40. SciPy uses the standard LAPACK drivers (`dsyev`, `dgesvd`) selected by Armadillo's `"std"` routines. NO/NDO retain the C++ sequence: diagonalize `R D R`, save `U.T R C.T` as the MO rotation, then multiply that rotation by `C` in the WFX writer, where `R = sqrt(S)`. The Python port preserves C++ scaling, ordering, thresholds and spin-block conventions.
 
 The following behavior is intentional compatibility with the source:
 
@@ -84,7 +86,7 @@ The builder accepts `GPVIEW_CPP_SOURCE`, `CXXFLAGS` and `LDFLAGS` for an alterna
 
 FCHK-to-WFX conversion supports Cartesian s, p, sp, d and f shells; WFX primitive types 1–20 are supported. Spherical 5d/7f shells and higher angular momenta raise an explicit error. Restricted open-shell conversion requires a separate implementation. The restricted CIS NTO workflow requires at least as many active virtual orbitals as occupied orbitals and no frozen virtuals; the latter would overrun the SVD matrix in the checked-in C++ loop. User-defined LCMO conversion and automatic Gaussian-log parameter extraction are not exposed by this CLI. The C++ comparisons use synthetic fixtures. Independent PySCF references for H2, water and unrestricted OH now verify real-molecule s/p conversions, point densities, normalization, electron counts and Mayer bond orders. Validation against the manual's reference molecules remains pending.
 
-The real-molecule data ships in the core wheel. [Reference-data documentation](tools/README.md) records provenance, regeneration and numerical limits, including the difference between a coarse cube sum and an all-space electron count. [Installed-package checks](ci/README.md) build and install both packages and run three FCHK → analysis → cube → browser-preview workflows. GitHub Actions covers Python 3.10, 3.12 and 3.14, with additional desktop and Chromium checks on Python 3.12.
+The real-molecule data ships in the core wheel. [Reference-data documentation](tools/README.md) records provenance, regeneration and numerical limits, including the difference between a coarse cube sum and an all-space electron count. The local [installed-package checks](ci/README.md) build and install both packages and run three FCHK → analysis → cube → browser-preview workflows. Verification runs locally; this repository must not contain GitHub Actions workflows or create bot-authored commits.
 
 ## Visualization audit
 

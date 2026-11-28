@@ -274,6 +274,11 @@ class CppParity(unittest.TestCase):
                 geometry=w.grid_geometry(wf,2,self.cpp)
                 np.testing.assert_allclose(cube.origin,geometry["origin"],atol=6e-7)
                 self.assertEqual(cube.values.shape,tuple(geometry["counts"]))
+                # Compare the complete Python grid, not only selected voxels.
+                grid_method = "CI" if cppjob == "density-u" else method
+                actual = np.array(w.evaluate_grid(wf, pyjob, 2, self.cpp, method=grid_method))
+                np.testing.assert_allclose(actual.reshape(cube.values.shape), cube.values,
+                                           rtol=6e-6, atol=1e-12)
                 for index in ((20,20,20),(19,21,18),(15,22,21),(24,18,23),(10,10,10)):
                     point=np.array(geometry["origin"])+np.array(index)*geometry["step"]
                     amps=w._amplitudes(wf,geometry,*point)
@@ -300,6 +305,9 @@ class CppParity(unittest.TestCase):
                 path=next(self.cpp.glob("*.cub"))
                 cube=read_cube(path)
                 path.unlink()
+                actual = np.array(w.evaluate_grid(wf, pyjob, 2, self.cpp))
+                np.testing.assert_allclose(actual.reshape(cube.values.shape), cube.values,
+                                           rtol=6e-6, atol=1e-10)
                 for index in ((20,20,20),(15,22,24),(26,13,17),(18,19,21)):
                     point=np.array(geometry["origin"])+np.array(index)*geometry["step"]
                     value=w.density_value(wf,pyjob,w._amplitudes(wf,geometry,*point))
