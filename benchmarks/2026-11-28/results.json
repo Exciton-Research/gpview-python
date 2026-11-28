@@ -1,0 +1,1542 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-11-28T14:20:03.912839+00:00",
+  "python_source_commit": "1fda4786a5a53afdc49a2fecbfc26165bce41193",
+  "environment": {
+    "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+    "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
+    "cpu": "12th Gen Intel(R) Core(TM) i9-12900K",
+    "logical_cpus": 24,
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "threads": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    }
+  },
+  "timing_scope": "Warm-cache end-to-end subprocess wall time, including startup, parsing, calculation and output I/O; one warm-up then alternating engine order over repeated trials. Python compute-only timings are reported separately.",
+  "cpp_reference": {
+    "executable_sha256": "8e1a183939e2a475ddab1c065bb6f37b25fb1c4bd2c71e81aad1b0257243c12f",
+    "build": {
+      "compiler": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "compile_flags": [
+        "-std=c++17",
+        "-O1",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-O3",
+        "-I/tmp/gpview-cpp-deps/root/usr/include"
+      ],
+      "link_flags": [
+        "-Wl,--gc-sections",
+        "-L/tmp/gpview-cpp-deps/root/usr/lib",
+        "-larmadillo"
+      ],
+      "executable_sha256": "8e1a183939e2a475ddab1c065bb6f37b25fb1c4bd2c71e81aad1b0257243c12f",
+      "source_sha256": {
+        "/home/tshi/legacy-GPView/gpview-python/tests/cpp_reference.cpp": "96ec2c57dded4f1b395de1bdd57e466bb096b3044e84bc493b3c2b10a36c13c4",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadG09fchk.cpp": "de6a1a374c84cc01c77f229b55b63e331ad37844bb8807c54f948c1d4e7ea759",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadG09wfx.cpp": "9abda0229fe222b0c90cd6088304e08f5403786171f875228478fa49064fb4e7",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadG09log.cpp": "09482f28f7cb86cb856a9c0fff48afc554de3890b13909c2970ef2f79703f93b",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/GenFunc.cpp": "0e294789ef06c4ddf6e67f26092a2b50377c8f5848875e73d8643c88345ee390",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/AnaDensityMatrix.cpp": "25d6b7cfe27f2c94fd7c797423c4f8b5be29afa83430ec98a7a4404b6f125269",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadG09rwf.cpp": "b35d0fe2a24f1bd8eafe1df09455cdfe9a6d6e3945f0320e0ddbe5f966cb1947",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadG09log.h": "d7bf4f8f962e311d2522c007a43de9958ef485687940073675a92972dc774453",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadMolden.h": "b0028fbbf59015ee96e71b46636da76991609616d7ad8c8c9cf5910e679bac5b",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadMDxyz.h": "9b999c77f23147e3d055e51c73421943e4f4d447526ced9b3dd397915e273df3",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/WriteG09Cube.h": "1d0898b7fdd60acd48e72bb3e6ed16dfc8ff7b205ffc132a20640df128d1d51d",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/Readgjf.h": "bb6c25e2c358801fc256c227e461e424066629bc0e49a1092a976634be3a593b",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadGAMESSinp.h": "463c57155ff6780cd787bd14cb1040ac22587bcba7710f5113b6f998bce3c21c",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadNWCheminp.h": "ebc865559a04cd1007318fe1b2f135c303acf8d9a39c8d35ba26769add4bee07",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadGAMESSout.h": "804ef805765188a19b4fc11ba449e6eb2a89f9d62df342cc4e01c4e2ea604189",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadMOPROinp.h": "7002ea1110449e5459852440879846937215890317ee1fd1bdea69d293ef436e",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadG09Cube.h": "8f7f22ddf58c0334f76a9b117c602dc4c385d2f3fc29bc3b1e506848f7adf3f9",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/header.h": "43f30cbc7e7134ddc5e53f11a3b0bb74d7dacac108cab68f46d665cdb7e5ea9d",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadG09rwf.h": "c2661d1382443a69f88d0d4ea0bda2c74594e5993839c72417f9318428e74b36",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/AnaDensityMatrix.h": "befc736b3aea1043cddbfcbccb96aa4b58811345789f124fd9e3bef55c13cd46",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadG09fchk.h": "81c95e0621e5f52cce122b98aff7feace67937bae25d9b9d91b94e811c7e3b0a",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadQcheminp.h": "3474351aeb28201b398ca3db8de5bb6a2e674074119cf8e870844459b58f967b",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadMOPACinp.h": "33d11cd6f95dd00e2aa38a1ba1b9782ee5c11713c74d85fdde9764fd3d724ebf",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/GenFunc.h": "8e0b0cb827421d7c1c65d40a0fc1e2ae5c0160c68d82adf10a1886472827ee41",
+        "/home/tshi/legacy-GPView/gpview-cpp/src/ReadG09wfx.h": "d93780911d749f71557cf012f06d397953dcf05eb9c2355fec4f1c6a109d0912"
+      }
+    }
+  },
+  "independent_fixture_manifest": {
+    "schema_version": 1,
+    "generator": "tools/generate_references.py",
+    "generator_sha256": "7f656d138a08409cb53420138e74df8c2bfc05f97b7d182dc9f51e3a3a664579",
+    "software": {
+      "pyscf": "2.15.1",
+      "numpy": "2.5.5"
+    },
+    "cases": [
+      "h2",
+      "water",
+      "oh"
+    ],
+    "files": {
+      "h2/alpha.txt": "01cfd03ba173e70e62cc9a42fe0ef74715c3c1c07fd50b7a6b663df13d4237cf",
+      "h2/beta.txt": "01cfd03ba173e70e62cc9a42fe0ef74715c3c1c07fd50b7a6b663df13d4237cf",
+      "h2/overlap.txt": "4f2c4ff4cec5e661bab3925f7ca5e6470c2da8ef2b197c6e4edcfe08be2f2000",
+      "h2/reference.json": "1489b7f306d2d74d7c201d4d6a617f0c36171310697b8c6a4e14b056ff5f95e6",
+      "h2/wavefunction.fchk": "db9705baaa56ce6a10bbd339f99bc58eebb9bf82c5726195303883edc982cacb",
+      "oh/alpha.txt": "d15b3b115bd2feb45023877fb6146aacd952c857563b484fba9366f34a8a37a4",
+      "oh/beta.txt": "215a0523b4427acd9d3c30731f597b3ac1eb8b5074ea0cfce743f4bdc26be69d",
+      "oh/overlap.txt": "e3dc1870b1899d542687c0a59e92c87b6db42da05f5242a4d90d61dfc42595a6",
+      "oh/reference.json": "a87b42ad12c08099a48ef1b77558399839d5bec6cd8a9c7b975dbea04560a566",
+      "oh/wavefunction.fchk": "af23e878a584733a969e80279e9ad02aa8ce91f03c18f8094ed81a0118365bcf",
+      "water/alpha.txt": "54cf2ed6b1136066afd75de9986232fb107491cc51358de9c876412411f79757",
+      "water/beta.txt": "54cf2ed6b1136066afd75de9986232fb107491cc51358de9c876412411f79757",
+      "water/overlap.txt": "4244a6110f635d9000c9b4f0ab627ed55fe2f34abc954d472e9eeb6ce476c12f",
+      "water/reference.json": "b59300df612ddfc7bcd42a606ad93ea2180d9862edc5ffec68bc625ed27381f0",
+      "water/wavefunction.fchk": "a692c9a688aad8ab26e60db6c569cfada6f61b02718434084597df8782f9b731"
+    }
+  },
+  "limitations": [
+    "Small STO-3G ground-state molecules and synthetic excited-state matrices.",
+    "Legacy-compatible gradient norms and spin/NTO conventions are not independent physical validation.",
+    "SCF energies are input metadata; GPView does not solve SCF.",
+    "No spherical-shell, ROHF, large-system, or degenerate-subspace validation is implied."
+  ],
+  "comparisons": [
+    {
+      "case": "h2",
+      "job": "fchk-to-wfx",
+      "python": {
+        "seconds": [
+          0.25232203502673656,
+          0.47567393898498267,
+          0.4469287639949471
+        ],
+        "median_seconds": 0.4469287639949471,
+        "minimum_seconds": 0.25232203502673656,
+        "maximum_seconds": 0.47567393898498267
+      },
+      "cpp": {
+        "seconds": [
+          0.0043137919856235385,
+          0.011671942891553044,
+          0.001954117091372609
+        ],
+        "median_seconds": 0.0043137919856235385,
+        "minimum_seconds": 0.001954117091372609,
+        "maximum_seconds": 0.011671942891553044
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 2e-07,
+        "atol": 2e-08,
+        "passed": true
+      },
+      "python_over_cpp": 103.60461642202843
+    },
+    {
+      "case": "h2",
+      "job": "orbital",
+      "python": {
+        "seconds": [
+          0.2817866849945858,
+          0.33239552297163755,
+          0.5598343969322741
+        ],
+        "median_seconds": 0.33239552297163755,
+        "minimum_seconds": 0.2817866849945858,
+        "maximum_seconds": 0.5598343969322741
+      },
+      "cpp": {
+        "seconds": [
+          0.08755125396419317,
+          0.04707844590302557,
+          0.03788407298270613
+        ],
+        "median_seconds": 0.04707844590302557,
+        "minimum_seconds": 0.03788407298270613,
+        "maximum_seconds": 0.08755125396419317
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 6e-06,
+        "atol": 1e-10,
+        "passed": true
+      },
+      "python_over_cpp": 7.0604608243934335
+    },
+    {
+      "case": "h2",
+      "job": "density",
+      "python": {
+        "seconds": [
+          0.4571088219527155,
+          0.3314925159793347,
+          0.3617213300894946
+        ],
+        "median_seconds": 0.3617213300894946,
+        "minimum_seconds": 0.3314925159793347,
+        "maximum_seconds": 0.4571088219527155
+      },
+      "cpp": {
+        "seconds": [
+          0.10624510596971959,
+          0.08565548795741051,
+          0.1095531020546332
+        ],
+        "median_seconds": 0.10624510596971959,
+        "minimum_seconds": 0.08565548795741051,
+        "maximum_seconds": 0.1095531020546332
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 6e-06,
+        "atol": 1e-10,
+        "passed": true
+      },
+      "python_over_cpp": 3.4045928684243307
+    },
+    {
+      "case": "h2",
+      "job": "gradient-norm",
+      "python": {
+        "seconds": [
+          0.431230230955407,
+          0.41654721298255026,
+          0.3218642920255661
+        ],
+        "median_seconds": 0.41654721298255026,
+        "minimum_seconds": 0.3218642920255661,
+        "maximum_seconds": 0.431230230955407
+      },
+      "cpp": {
+        "seconds": [
+          0.09257512108888477,
+          0.11746300989761949,
+          0.05396356794517487
+        ],
+        "median_seconds": 0.09257512108888477,
+        "minimum_seconds": 0.05396356794517487,
+        "maximum_seconds": 0.11746300989761949
+      },
+      "accuracy": {
+        "max_abs_error": 1.7391100000000003e-17,
+        "rms_error": 6.874435876969289e-20,
+        "normalized_error": 1.739109999997926e-07,
+        "rtol": 6e-06,
+        "atol": 1e-10,
+        "passed": true
+      },
+      "python_over_cpp": 4.499558932065646
+    },
+    {
+      "case": "h2",
+      "job": "laplacian",
+      "python": {
+        "seconds": [
+          0.44224655302241445,
+          0.29341207596007735,
+          0.6706889250781387
+        ],
+        "median_seconds": 0.44224655302241445,
+        "minimum_seconds": 0.29341207596007735,
+        "maximum_seconds": 0.6706889250781387
+      },
+      "cpp": {
+        "seconds": [
+          0.07608981302473694,
+          0.16730166308116168,
+          0.0770378119777888
+        ],
+        "median_seconds": 0.0770378119777888,
+        "minimum_seconds": 0.07608981302473694,
+        "maximum_seconds": 0.16730166308116168
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 6e-06,
+        "atol": 1e-10,
+        "passed": true
+      },
+      "python_over_cpp": 5.740642700884612
+    },
+    {
+      "case": "h2",
+      "job": "mayer-bond-order",
+      "python": {
+        "seconds": [
+          0.30157703708391637,
+          0.2444423729320988,
+          0.3161162690958008
+        ],
+        "median_seconds": 0.30157703708391637,
+        "minimum_seconds": 0.2444423729320988,
+        "maximum_seconds": 0.3161162690958008
+      },
+      "cpp": {
+        "seconds": [
+          0.002919269958510995,
+          0.0028921529883518815,
+          0.008133210940286517
+        ],
+        "median_seconds": 0.002919269958510995,
+        "minimum_seconds": 0.0028921529883518815,
+        "maximum_seconds": 0.008133210940286517
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 2e-07,
+        "atol": 6e-09,
+        "passed": true
+      },
+      "python_over_cpp": 103.30563509711824
+    },
+    {
+      "case": "h2",
+      "job": "wiberg-bond-order",
+      "python": {
+        "seconds": [
+          0.21593076805584133,
+          0.32147149997763336,
+          0.23085149098187685
+        ],
+        "median_seconds": 0.23085149098187685,
+        "minimum_seconds": 0.21593076805584133,
+        "maximum_seconds": 0.32147149997763336
+      },
+      "cpp": {
+        "seconds": [
+          0.03163232991937548,
+          0.0026469359872862697,
+          0.00705251598265022
+        ],
+        "median_seconds": 0.00705251598265022,
+        "minimum_seconds": 0.0026469359872862697,
+        "maximum_seconds": 0.03163232991937548
+      },
+      "accuracy": {
+        "max_abs_error": 8.881784197001252e-16,
+        "rms_error": 6.280369834735101e-16,
+        "normalized_error": 4.311545726699637e-09,
+        "rtol": 2e-07,
+        "atol": 6e-09,
+        "passed": true
+      },
+      "python_over_cpp": 32.73321060878002
+    },
+    {
+      "case": "h2",
+      "job": "mulliken-bond-order",
+      "python": {
+        "seconds": [
+          0.289675715030171,
+          0.23918096302077174,
+          0.2836249970132485
+        ],
+        "median_seconds": 0.2836249970132485,
+        "minimum_seconds": 0.23918096302077174,
+        "maximum_seconds": 0.289675715030171
+      },
+      "cpp": {
+        "seconds": [
+          0.006850691977888346,
+          0.006440217955969274,
+          0.0016791470116004348
+        ],
+        "median_seconds": 0.006440217955969274,
+        "minimum_seconds": 0.0016791470116004348,
+        "maximum_seconds": 0.006850691977888346
+      },
+      "accuracy": {
+        "max_abs_error": 1.6981513972780249e-09,
+        "rms_error": 1.2007743684967022e-09,
+        "normalized_error": 0.010290721114882077,
+        "rtol": 2e-07,
+        "atol": 6e-09,
+        "passed": true
+      },
+      "python_over_cpp": 44.03965812218571
+    },
+    {
+      "case": "water",
+      "job": "fchk-to-wfx",
+      "python": {
+        "seconds": [
+          0.4121534749865532,
+          0.3937809190247208,
+          0.25538792298175395
+        ],
+        "median_seconds": 0.3937809190247208,
+        "minimum_seconds": 0.25538792298175395,
+        "maximum_seconds": 0.4121534749865532
+      },
+      "cpp": {
+        "seconds": [
+          0.001942408038303256,
+          0.001754975994117558,
+          0.0032616619719192386
+        ],
+        "median_seconds": 0.001942408038303256,
+        "minimum_seconds": 0.001754975994117558,
+        "maximum_seconds": 0.0032616619719192386
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 2e-07,
+        "atol": 2e-08,
+        "passed": true
+      },
+      "python_over_cpp": 202.72821737738414
+    },
+    {
+      "case": "water",
+      "job": "orbital",
+      "python": {
+        "seconds": [
+          0.5392130899708718,
+          0.4140109169529751,
+          0.5111594379413873
+        ],
+        "median_seconds": 0.5111594379413873,
+        "minimum_seconds": 0.4140109169529751,
+        "maximum_seconds": 0.5392130899708718
+      },
+      "cpp": {
+        "seconds": [
+          0.10290213604457676,
+          0.13667752500623465,
+          0.02806537307333201
+        ],
+        "median_seconds": 0.10290213604457676,
+        "minimum_seconds": 0.02806537307333201,
+        "maximum_seconds": 0.13667752500623465
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 6e-06,
+        "atol": 1e-10,
+        "passed": true
+      },
+      "python_over_cpp": 4.967432723845064
+    },
+    {
+      "case": "water",
+      "job": "density",
+      "python": {
+        "seconds": [
+          0.5853774439310655,
+          0.26378670101985335,
+          0.5040581059874967
+        ],
+        "median_seconds": 0.5040581059874967,
+        "minimum_seconds": 0.26378670101985335,
+        "maximum_seconds": 0.5853774439310655
+      },
+      "cpp": {
+        "seconds": [
+          0.05590703501366079,
+          0.1481033629970625,
+          0.09627028205431998
+        ],
+        "median_seconds": 0.09627028205431998,
+        "minimum_seconds": 0.05590703501366079,
+        "maximum_seconds": 0.1481033629970625
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 6e-06,
+        "atol": 1e-10,
+        "passed": true
+      },
+      "python_over_cpp": 5.235864019834123
+    },
+    {
+      "case": "water",
+      "job": "gradient-norm",
+      "python": {
+        "seconds": [
+          0.4378277660580352,
+          0.3832569799851626,
+          0.39056889107450843
+        ],
+        "median_seconds": 0.39056889107450843,
+        "minimum_seconds": 0.3832569799851626,
+        "maximum_seconds": 0.4378277660580352
+      },
+      "cpp": {
+        "seconds": [
+          0.12793923600111157,
+          0.13593481108546257,
+          0.09977606497704983
+        ],
+        "median_seconds": 0.12793923600111157,
+        "minimum_seconds": 0.09977606497704983,
+        "maximum_seconds": 0.13593481108546257
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 6e-06,
+        "atol": 1e-10,
+        "passed": true
+      },
+      "python_over_cpp": 3.052768668019208
+    },
+    {
+      "case": "water",
+      "job": "laplacian",
+      "python": {
+        "seconds": [
+          0.6063921550521627,
+          0.48820585501380265,
+          0.4564886420266703
+        ],
+        "median_seconds": 0.48820585501380265,
+        "minimum_seconds": 0.4564886420266703,
+        "maximum_seconds": 0.6063921550521627
+      },
+      "cpp": {
+        "seconds": [
+          0.3022355689899996,
+          0.39240857493132353,
+          0.28397159499581903
+        ],
+        "median_seconds": 0.3022355689899996,
+        "minimum_seconds": 0.28397159499581903,
+        "maximum_seconds": 0.39240857493132353
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 6e-06,
+        "atol": 1e-10,
+        "passed": true
+      },
+      "python_over_cpp": 1.6153156845346568
+    },
+    {
+      "case": "water",
+      "job": "mayer-bond-order",
+      "python": {
+        "seconds": [
+          0.30416624003555626,
+          0.2797598310280591,
+          0.23449888010509312
+        ],
+        "median_seconds": 0.2797598310280591,
+        "minimum_seconds": 0.23449888010509312,
+        "maximum_seconds": 0.30416624003555626
+      },
+      "cpp": {
+        "seconds": [
+          0.010176944080740213,
+          0.009389963001012802,
+          0.003767315996810794
+        ],
+        "median_seconds": 0.009389963001012802,
+        "minimum_seconds": 0.003767315996810794,
+        "maximum_seconds": 0.010176944080740213
+      },
+      "accuracy": {
+        "max_abs_error": 4.197972363825797e-09,
+        "rms_error": 3.3175947227397354e-09,
+        "normalized_error": 0.49426579192259795,
+        "rtol": 2e-07,
+        "atol": 6e-09,
+        "passed": true
+      },
+      "python_over_cpp": 29.793496630166082
+    },
+    {
+      "case": "water",
+      "job": "wiberg-bond-order",
+      "python": {
+        "seconds": [
+          0.2995715729193762,
+          0.2939582569524646,
+          0.31479805696289986
+        ],
+        "median_seconds": 0.2995715729193762,
+        "minimum_seconds": 0.2939582569524646,
+        "maximum_seconds": 0.31479805696289986
+      },
+      "cpp": {
+        "seconds": [
+          0.002625538967549801,
+          0.0038614150835201144,
+          0.0028541600331664085
+        ],
+        "median_seconds": 0.0028541600331664085,
+        "minimum_seconds": 0.002625538967549801,
+        "maximum_seconds": 0.0038614150835201144
+      },
+      "accuracy": {
+        "max_abs_error": 4.744173686169716e-09,
+        "rms_error": 3.072037695439021e-09,
+        "normalized_error": 0.7735503857614734,
+        "rtol": 2e-07,
+        "atol": 6e-09,
+        "passed": true
+      },
+      "python_over_cpp": 104.95962715413373
+    },
+    {
+      "case": "water",
+      "job": "mulliken-bond-order",
+      "python": {
+        "seconds": [
+          0.26766136998776346,
+          0.2701690410031006,
+          0.4279615660198033
+        ],
+        "median_seconds": 0.2701690410031006,
+        "minimum_seconds": 0.26766136998776346,
+        "maximum_seconds": 0.4279615660198033
+      },
+      "cpp": {
+        "seconds": [
+          0.002728566061705351,
+          0.0028716479428112507,
+          0.01818243693560362
+        ],
+        "median_seconds": 0.0028716479428112507,
+        "minimum_seconds": 0.002728566061705351,
+        "maximum_seconds": 0.01818243693560362
+      },
+      "accuracy": {
+        "max_abs_error": 3.163649009430003e-09,
+        "rms_error": 2.1090985994714486e-09,
+        "normalized_error": 0.028351641164385932,
+        "rtol": 2e-07,
+        "atol": 6e-09,
+        "passed": true
+      },
+      "python_over_cpp": 94.08153310694966
+    },
+    {
+      "case": "oh",
+      "job": "fchk-to-wfx",
+      "python": {
+        "seconds": [
+          0.47260251792613417,
+          0.30044818099122494,
+          0.3375333200674504
+        ],
+        "median_seconds": 0.3375333200674504,
+        "minimum_seconds": 0.30044818099122494,
+        "maximum_seconds": 0.47260251792613417
+      },
+      "cpp": {
+        "seconds": [
+          0.0021968589862808585,
+          0.00207331997808069,
+          0.018855002941563725
+        ],
+        "median_seconds": 0.0021968589862808585,
+        "minimum_seconds": 0.00207331997808069,
+        "maximum_seconds": 0.018855002941563725
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 2e-07,
+        "atol": 2e-08,
+        "passed": true
+      },
+      "python_over_cpp": 153.64359850828328
+    },
+    {
+      "case": "oh",
+      "job": "orbital",
+      "python": {
+        "seconds": [
+          0.28346445807255805,
+          0.34109975898172706,
+          0.301918764016591
+        ],
+        "median_seconds": 0.301918764016591,
+        "minimum_seconds": 0.28346445807255805,
+        "maximum_seconds": 0.34109975898172706
+      },
+      "cpp": {
+        "seconds": [
+          0.08517550805117935,
+          0.0677902220049873,
+          0.09617901302408427
+        ],
+        "median_seconds": 0.08517550805117935,
+        "minimum_seconds": 0.0677902220049873,
+        "maximum_seconds": 0.09617901302408427
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 6e-06,
+        "atol": 1e-10,
+        "passed": true
+      },
+      "python_over_cpp": 3.544666429640517
+    },
+    {
+      "case": "oh",
+      "job": "density-alpha",
+      "python": {
+        "seconds": [
+          0.4555106710176915,
+          0.4031352129532024,
+          0.5672075360780582
+        ],
+        "median_seconds": 0.4555106710176915,
+        "minimum_seconds": 0.4031352129532024,
+        "maximum_seconds": 0.5672075360780582
+      },
+      "cpp": {
+        "seconds": [
+          0.09577870194334537,
+          0.09288064006250352,
+          0.07764619495719671
+        ],
+        "median_seconds": 0.09288064006250352,
+        "minimum_seconds": 0.07764619495719671,
+        "maximum_seconds": 0.09577870194334537
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 6e-06,
+        "atol": 1e-10,
+        "passed": true
+      },
+      "python_over_cpp": 4.90425852697783
+    },
+    {
+      "case": "oh",
+      "job": "density-beta",
+      "python": {
+        "seconds": [
+          0.43551348603796214,
+          0.41268000402487814,
+          0.3137897939886898
+        ],
+        "median_seconds": 0.41268000402487814,
+        "minimum_seconds": 0.3137897939886898,
+        "maximum_seconds": 0.43551348603796214
+      },
+      "cpp": {
+        "seconds": [
+          0.07052660395856947,
+          0.058373330044560134,
+          0.06937318108975887
+        ],
+        "median_seconds": 0.06937318108975887,
+        "minimum_seconds": 0.058373330044560134,
+        "maximum_seconds": 0.07052660395856947
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 6e-06,
+        "atol": 1e-10,
+        "passed": true
+      },
+      "python_over_cpp": 5.948696564612337
+    },
+    {
+      "case": "oh",
+      "job": "density-total",
+      "python": {
+        "seconds": [
+          0.4116511569591239,
+          0.4615383939817548,
+          0.44253462401684374
+        ],
+        "median_seconds": 0.44253462401684374,
+        "minimum_seconds": 0.4116511569591239,
+        "maximum_seconds": 0.4615383939817548
+      },
+      "cpp": {
+        "seconds": [
+          0.1946872309781611,
+          0.11923846998251975,
+          0.036714794929139316
+        ],
+        "median_seconds": 0.11923846998251975,
+        "minimum_seconds": 0.036714794929139316,
+        "maximum_seconds": 0.1946872309781611
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 6e-06,
+        "atol": 1e-10,
+        "passed": true
+      },
+      "python_over_cpp": 3.711341013363547
+    },
+    {
+      "case": "oh",
+      "job": "density-spin",
+      "python": {
+        "seconds": [
+          0.3682387890294194,
+          0.3577841389924288,
+          0.3949632259318605
+        ],
+        "median_seconds": 0.3682387890294194,
+        "minimum_seconds": 0.3577841389924288,
+        "maximum_seconds": 0.3949632259318605
+      },
+      "cpp": {
+        "seconds": [
+          0.16721256799064577,
+          0.045514105004258454,
+          0.04159747902303934
+        ],
+        "median_seconds": 0.045514105004258454,
+        "minimum_seconds": 0.04159747902303934,
+        "maximum_seconds": 0.16721256799064577
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 6e-06,
+        "atol": 1e-10,
+        "passed": true
+      },
+      "python_over_cpp": 8.090652095541937
+    },
+    {
+      "case": "oh",
+      "job": "gradient-total",
+      "python": {
+        "seconds": [
+          0.35761080705560744,
+          0.37290932005271316,
+          0.6267119009280577
+        ],
+        "median_seconds": 0.37290932005271316,
+        "minimum_seconds": 0.35761080705560744,
+        "maximum_seconds": 0.6267119009280577
+      },
+      "cpp": {
+        "seconds": [
+          0.14419168001040816,
+          0.22085695306304842,
+          0.15728914795909077
+        ],
+        "median_seconds": 0.15728914795909077,
+        "minimum_seconds": 0.14419168001040816,
+        "maximum_seconds": 0.22085695306304842
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 6e-06,
+        "atol": 1e-10,
+        "passed": true
+      },
+      "python_over_cpp": 2.3708521846001918
+    },
+    {
+      "case": "oh",
+      "job": "laplacian-total",
+      "python": {
+        "seconds": [
+          0.4502839290071279,
+          0.5545559520833194,
+          0.8058825199259445
+        ],
+        "median_seconds": 0.5545559520833194,
+        "minimum_seconds": 0.4502839290071279,
+        "maximum_seconds": 0.8058825199259445
+      },
+      "cpp": {
+        "seconds": [
+          0.4118558019399643,
+          0.4417544190073386,
+          0.2858684529783204
+        ],
+        "median_seconds": 0.4118558019399643,
+        "minimum_seconds": 0.2858684529783204,
+        "maximum_seconds": 0.4417544190073386
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 6e-06,
+        "atol": 1e-10,
+        "passed": true
+      },
+      "python_over_cpp": 1.3464808543941706
+    },
+    {
+      "case": "oh",
+      "job": "mayer-bond-order",
+      "python": {
+        "seconds": [
+          0.3816396329784766,
+          0.38181904004886746,
+          0.26792177103925496
+        ],
+        "median_seconds": 0.3816396329784766,
+        "minimum_seconds": 0.26792177103925496,
+        "maximum_seconds": 0.38181904004886746
+      },
+      "cpp": {
+        "seconds": [
+          0.0252299279673025,
+          0.0018919609719887376,
+          0.0028137530898675323
+        ],
+        "median_seconds": 0.0028137530898675323,
+        "minimum_seconds": 0.0018919609719887376,
+        "maximum_seconds": 0.0252299279673025
+      },
+      "accuracy": {
+        "max_abs_error": 1.0505269987248766e-09,
+        "rms_error": 7.428347646179119e-10,
+        "normalized_error": 0.005262693316225018,
+        "rtol": 2e-07,
+        "atol": 6e-09,
+        "passed": true
+      },
+      "python_over_cpp": 135.633661088736
+    },
+    {
+      "case": "oh",
+      "job": "wiberg-bond-order",
+      "python": {
+        "seconds": [
+          0.3802815870149061,
+          0.33276322297751904,
+          0.3260316359810531
+        ],
+        "median_seconds": 0.33276322297751904,
+        "minimum_seconds": 0.3260316359810531,
+        "maximum_seconds": 0.3802815870149061
+      },
+      "cpp": {
+        "seconds": [
+          0.0034456669818609953,
+          0.01954021106939763,
+          0.0019409499363973737
+        ],
+        "median_seconds": 0.0034456669818609953,
+        "minimum_seconds": 0.0019409499363973737,
+        "maximum_seconds": 0.01954021106939763
+      },
+      "accuracy": {
+        "max_abs_error": 4.514935536548137e-09,
+        "rms_error": 3.192541534513311e-09,
+        "normalized_error": 0.02224385330519675,
+        "rtol": 2e-07,
+        "atol": 6e-09,
+        "passed": true
+      },
+      "python_over_cpp": 96.57440046565223
+    },
+    {
+      "case": "oh",
+      "job": "mulliken-bond-order",
+      "python": {
+        "seconds": [
+          0.33338063093833625,
+          0.2716450090520084,
+          0.38987461710348725
+        ],
+        "median_seconds": 0.33338063093833625,
+        "minimum_seconds": 0.2716450090520084,
+        "maximum_seconds": 0.38987461710348725
+      },
+      "cpp": {
+        "seconds": [
+          0.006631492986343801,
+          0.006031818920746446,
+          0.0020537800155580044
+        ],
+        "median_seconds": 0.006031818920746446,
+        "minimum_seconds": 0.0020537800155580044,
+        "maximum_seconds": 0.006631492986343801
+      },
+      "accuracy": {
+        "max_abs_error": 2.745686900063049e-09,
+        "rms_error": 1.9414938260496526e-09,
+        "normalized_error": 0.02909026652078042,
+        "rtol": 2e-07,
+        "atol": 6e-09,
+        "passed": true
+      },
+      "python_over_cpp": 55.270331440433885
+    },
+    {
+      "case": "synthetic",
+      "job": "no",
+      "python": {
+        "seconds": [
+          0.29343243199400604,
+          0.2815568709047511,
+          0.25990625005215406
+        ],
+        "median_seconds": 0.2815568709047511,
+        "minimum_seconds": 0.25990625005215406,
+        "maximum_seconds": 0.29343243199400604
+      },
+      "cpp": {
+        "seconds": [
+          0.007578743970952928,
+          0.0023224520264193416,
+          0.002014477038756013
+        ],
+        "median_seconds": 0.0023224520264193416,
+        "minimum_seconds": 0.002014477038756013,
+        "maximum_seconds": 0.007578743970952928
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 2e-07,
+        "atol": 2e-08,
+        "passed": true,
+        "occupation_max_abs_error": 0.0,
+        "eigenvector_rotation_check": "passed (C++ text precision; NO/NDO row signs aligned)"
+      },
+      "python_over_cpp": 121.23258853223487
+    },
+    {
+      "case": "synthetic",
+      "job": "ndo",
+      "python": {
+        "seconds": [
+          0.24564648000523448,
+          0.43215234600938857,
+          0.23370734008494765
+        ],
+        "median_seconds": 0.24564648000523448,
+        "minimum_seconds": 0.23370734008494765,
+        "maximum_seconds": 0.43215234600938857
+      },
+      "cpp": {
+        "seconds": [
+          0.0022328459890559316,
+          0.0025521100033074617,
+          0.003612212953157723
+        ],
+        "median_seconds": 0.0025521100033074617,
+        "minimum_seconds": 0.0022328459890559316,
+        "maximum_seconds": 0.003612212953157723
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 2e-07,
+        "atol": 2e-08,
+        "passed": true,
+        "occupation_max_abs_error": 0.0,
+        "eigenvector_rotation_check": "passed (C++ text precision; NO/NDO row signs aligned)"
+      },
+      "python_over_cpp": 96.2523087511446
+    },
+    {
+      "case": "synthetic",
+      "job": "no-rho",
+      "python": {
+        "seconds": [
+          0.23952678102068603,
+          0.2466646950924769,
+          0.3169714619871229
+        ],
+        "median_seconds": 0.2466646950924769,
+        "minimum_seconds": 0.23952678102068603,
+        "maximum_seconds": 0.3169714619871229
+      },
+      "cpp": {
+        "seconds": [
+          0.002112342044711113,
+          0.002092683920636773,
+          0.0058261590311303735
+        ],
+        "median_seconds": 0.002112342044711113,
+        "minimum_seconds": 0.002092683920636773,
+        "maximum_seconds": 0.0058261590311303735
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 2e-07,
+        "atol": 2e-08,
+        "passed": true,
+        "occupation_max_abs_error": 0.0,
+        "eigenvector_rotation_check": "passed (C++ text precision; NO/NDO row signs aligned)"
+      },
+      "python_over_cpp": 116.77308403252047
+    },
+    {
+      "case": "synthetic",
+      "job": "ndo-rho",
+      "python": {
+        "seconds": [
+          0.14417916198726743,
+          0.37557739799376577,
+          0.22923976089805365
+        ],
+        "median_seconds": 0.22923976089805365,
+        "minimum_seconds": 0.14417916198726743,
+        "maximum_seconds": 0.37557739799376577
+      },
+      "cpp": {
+        "seconds": [
+          0.0019191419705748558,
+          0.0017586159519851208,
+          0.015182059025391936
+        ],
+        "median_seconds": 0.0019191419705748558,
+        "minimum_seconds": 0.0017586159519851208,
+        "maximum_seconds": 0.015182059025391936
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 2e-07,
+        "atol": 2e-08,
+        "passed": true,
+        "occupation_max_abs_error": 0.0,
+        "eigenvector_rotation_check": "passed (C++ text precision; NO/NDO row signs aligned)"
+      },
+      "python_over_cpp": 119.44908944354317
+    },
+    {
+      "case": "synthetic",
+      "job": "no-u",
+      "python": {
+        "seconds": [
+          0.26464442000724375,
+          0.2446682599838823,
+          0.3815086910035461
+        ],
+        "median_seconds": 0.26464442000724375,
+        "minimum_seconds": 0.2446682599838823,
+        "maximum_seconds": 0.3815086910035461
+      },
+      "cpp": {
+        "seconds": [
+          0.0037990909768268466,
+          0.0036309240385890007,
+          0.003481118008494377
+        ],
+        "median_seconds": 0.0036309240385890007,
+        "minimum_seconds": 0.003481118008494377,
+        "maximum_seconds": 0.0037990909768268466
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 2e-07,
+        "atol": 2e-08,
+        "passed": true,
+        "occupation_max_abs_error": 0.0,
+        "eigenvector_rotation_check": "passed (C++ text precision; NO/NDO row signs aligned)"
+      },
+      "python_over_cpp": 72.88624526281365
+    },
+    {
+      "case": "synthetic",
+      "job": "ndo-u",
+      "python": {
+        "seconds": [
+          0.30293778504710644,
+          0.5557621490443125,
+          0.4130808189511299
+        ],
+        "median_seconds": 0.4130808189511299,
+        "minimum_seconds": 0.30293778504710644,
+        "maximum_seconds": 0.5557621490443125
+      },
+      "cpp": {
+        "seconds": [
+          0.00263796909712255,
+          0.004451709100976586,
+          0.0022103219525888562
+        ],
+        "median_seconds": 0.00263796909712255,
+        "minimum_seconds": 0.0022103219525888562,
+        "maximum_seconds": 0.004451709100976586
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 2e-07,
+        "atol": 2e-08,
+        "passed": true,
+        "occupation_max_abs_error": 0.0,
+        "eigenvector_rotation_check": "passed (C++ text precision; NO/NDO row signs aligned)"
+      },
+      "python_over_cpp": 156.59046931281765
+    },
+    {
+      "case": "synthetic",
+      "job": "nto",
+      "python": {
+        "seconds": [
+          0.34896310104522854,
+          0.23016717901919037,
+          0.35953749692998827
+        ],
+        "median_seconds": 0.34896310104522854,
+        "minimum_seconds": 0.23016717901919037,
+        "maximum_seconds": 0.35953749692998827
+      },
+      "cpp": {
+        "seconds": [
+          0.007832938921637833,
+          0.0029026459669694304,
+          0.0029466190608218312
+        ],
+        "median_seconds": 0.0029466190608218312,
+        "minimum_seconds": 0.0029026459669694304,
+        "maximum_seconds": 0.007832938921637833
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 2e-07,
+        "atol": 2e-08,
+        "passed": true,
+        "occupation_max_abs_error": 0.0,
+        "eigenvector_rotation_check": "passed (C++ text precision; NO/NDO row signs aligned)"
+      },
+      "python_over_cpp": 118.42830506495824
+    },
+    {
+      "case": "synthetic",
+      "job": "nto-tdm",
+      "python": {
+        "seconds": [
+          0.23555096297059208,
+          0.24356307298876345,
+          0.35618361399974674
+        ],
+        "median_seconds": 0.24356307298876345,
+        "minimum_seconds": 0.23555096297059208,
+        "maximum_seconds": 0.35618361399974674
+      },
+      "cpp": {
+        "seconds": [
+          0.003711991012096405,
+          0.0034157349728047848,
+          0.004891654942184687
+        ],
+        "median_seconds": 0.003711991012096405,
+        "minimum_seconds": 0.0034157349728047848,
+        "maximum_seconds": 0.004891654942184687
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 2e-07,
+        "atol": 2e-08,
+        "passed": true,
+        "occupation_max_abs_error": 0.0,
+        "eigenvector_rotation_check": "passed (C++ text precision; NO/NDO row signs aligned)"
+      },
+      "python_over_cpp": 65.61521086528909
+    },
+    {
+      "case": "synthetic",
+      "job": "nto-u",
+      "python": {
+        "seconds": [
+          0.28755587700288743,
+          0.38747839198913425,
+          0.3549067829735577
+        ],
+        "median_seconds": 0.3549067829735577,
+        "minimum_seconds": 0.28755587700288743,
+        "maximum_seconds": 0.38747839198913425
+      },
+      "cpp": {
+        "seconds": [
+          0.003436984959989786,
+          0.0019346909830346704,
+          0.0027881950372830033
+        ],
+        "median_seconds": 0.0027881950372830033,
+        "minimum_seconds": 0.0019346909830346704,
+        "maximum_seconds": 0.003436984959989786
+      },
+      "accuracy": {
+        "max_abs_error": 0.0,
+        "rms_error": 0.0,
+        "normalized_error": 0.0,
+        "rtol": 2e-07,
+        "atol": 2e-08,
+        "passed": true,
+        "occupation_max_abs_error": 0.0,
+        "eigenvector_rotation_check": "passed (C++ text precision; NO/NDO row signs aligned)"
+      },
+      "python_over_cpp": 127.28908065176162
+    }
+  ],
+  "independent_references": {
+    "h2": {
+      "method": "RHF",
+      "basis": "STO-3G",
+      "electrons": 2,
+      "checks": {
+        "total": {
+          "max_abs_error": 7.365845433593421e-09,
+          "rms_error": 4.046007061684838e-09,
+          "normalized_error": 0.014051034158137164,
+          "rtol": 2e-06,
+          "atol": 2e-08,
+          "passed": true
+        },
+        "mayer": {
+          "max_abs_error": 0.0,
+          "rms_error": 0.0,
+          "normalized_error": 0.0,
+          "rtol": 2e-06,
+          "atol": 2e-08,
+          "passed": true
+        },
+        "orbital_norms": {
+          "max_abs_error": 2.790073128089432e-08,
+          "rms_error": 2.5614464046968413e-08,
+          "normalized_error": 0.02790073128089432,
+          "rtol": 0,
+          "atol": 1e-06,
+          "passed": true
+        },
+        "all_space_electrons": {
+          "max_abs_error": 5.580146256178864e-08,
+          "rms_error": 5.580146256178864e-08,
+          "normalized_error": 0.005580146256178863,
+          "rtol": 0,
+          "atol": 1e-05,
+          "passed": true
+        },
+        "homo_squared": {
+          "max_abs_error": 3.6829227167967105e-09,
+          "rms_error": 2.0230035338819168e-09,
+          "normalized_error": 0.013534661678486928,
+          "rtol": 2e-06,
+          "atol": 2e-08,
+          "passed": true
+        }
+      },
+      "all_space_quadrature_electrons": 2.000000000025493,
+      "coarse_grid_integral": 1.9999972783946791,
+      "warning": "The coarse cube sum is not a converged all-space electron integral."
+    },
+    "water": {
+      "method": "RHF",
+      "basis": "STO-3G",
+      "electrons": 10,
+      "checks": {
+        "total": {
+          "max_abs_error": 2.651266828301857e-08,
+          "rms_error": 1.4715500884384108e-08,
+          "normalized_error": 0.01248253790724933,
+          "rtol": 2e-06,
+          "atol": 2e-08,
+          "passed": true
+        },
+        "mayer": {
+          "max_abs_error": 0.0,
+          "rms_error": 0.0,
+          "normalized_error": 0.0,
+          "rtol": 2e-06,
+          "atol": 2e-08,
+          "passed": true
+        },
+        "orbital_norms": {
+          "max_abs_error": 2.7240308897447107e-08,
+          "rms_error": 2.4387217937392316e-08,
+          "normalized_error": 0.027240308897447107,
+          "rtol": 0,
+          "atol": 1e-06,
+          "passed": true
+        },
+        "all_space_electrons": {
+          "max_abs_error": 2.425191070187793e-07,
+          "rms_error": 2.425191070187793e-07,
+          "normalized_error": 0.02425191070187793,
+          "rtol": 0,
+          "atol": 1e-05,
+          "passed": true
+        },
+        "homo_squared": {
+          "max_abs_error": 2.1565429719760942e-09,
+          "rms_error": 1.572936507845936e-09,
+          "normalized_error": 0.010782926622959411,
+          "rtol": 2e-06,
+          "atol": 2e-08,
+          "passed": true
+        }
+      },
+      "all_space_quadrature_electrons": 9.999999989507272,
+      "coarse_grid_integral": 10.00076198304426,
+      "warning": "The coarse cube sum is not a converged all-space electron integral."
+    },
+    "oh": {
+      "method": "UHF",
+      "basis": "STO-3G",
+      "electrons": 9,
+      "checks": {
+        "alpha": {
+          "max_abs_error": 1.6020001991634558e-08,
+          "rms_error": 8.759188326861036e-09,
+          "normalized_error": 0.01264286354021583,
+          "rtol": 2e-06,
+          "atol": 2e-08,
+          "passed": true
+        },
+        "beta": {
+          "max_abs_error": 8.840370380180929e-09,
+          "rms_error": 5.559864292676243e-09,
+          "normalized_error": 0.012845276867516022,
+          "rtol": 2e-06,
+          "atol": 2e-08,
+          "passed": true
+        },
+        "total": {
+          "max_abs_error": 2.4860372427326638e-08,
+          "rms_error": 1.4215971211160338e-08,
+          "normalized_error": 0.013039942690112407,
+          "rtol": 2e-06,
+          "atol": 2e-08,
+          "passed": true
+        },
+        "spin": {
+          "max_abs_error": 7.17963161145363e-09,
+          "rms_error": 3.6300282998836674e-09,
+          "normalized_error": 0.013794448787239705,
+          "rtol": 2e-06,
+          "atol": 2e-08,
+          "passed": true
+        },
+        "mayer": {
+          "max_abs_error": 0.0,
+          "rms_error": 0.0,
+          "normalized_error": 0.0,
+          "rtol": 2e-06,
+          "atol": 2e-08,
+          "passed": true
+        },
+        "orbital_norms": {
+          "max_abs_error": 2.763547968243074e-08,
+          "rms_error": 2.5934284263579253e-08,
+          "normalized_error": 0.02763547968243074,
+          "rtol": 0,
+          "atol": 1e-06,
+          "passed": true
+        },
+        "all_space_electrons": {
+          "max_abs_error": 2.3319343256389402e-07,
+          "rms_error": 2.3319343256389402e-07,
+          "normalized_error": 0.0233193432563894,
+          "rtol": 0,
+          "atol": 1e-05,
+          "passed": true
+        },
+        "homo_squared": {
+          "max_abs_error": 3.1134756717232648e-09,
+          "rms_error": 1.6039502627193306e-09,
+          "normalized_error": 0.012208461796951259,
+          "rtol": 2e-06,
+          "atol": 2e-08,
+          "passed": true
+        }
+      },
+      "all_space_quadrature_electrons": 9.000000000264924,
+      "coarse_grid_integral": 12.652674955175678,
+      "warning": "The coarse cube sum is not a converged all-space electron integral."
+    }
+  },
+  "python_compute_only": {
+    "h2": {
+      "median_seconds": {
+        "numpy": 0.005409864010289311,
+        "scalar": 0.5267120460048318
+      },
+      "scalar_over_numpy": 97.36142073128822,
+      "accuracy": {
+        "max_abs_error": 8.326672684688674e-17,
+        "rms_error": 2.0759131665334864e-18,
+        "normalized_error": 0.0006394994407488562,
+        "rtol": 2e-13,
+        "atol": 1e-13,
+        "passed": true
+      }
+    },
+    "water": {
+      "median_seconds": {
+        "numpy": 0.0386491030221805,
+        "scalar": 1.9417603149777278
+      },
+      "scalar_over_numpy": 50.24076015071715,
+      "accuracy": {
+        "max_abs_error": 1.4210854715202004e-14,
+        "rms_error": 6.38177948734341e-17,
+        "normalized_error": 0.0023863329866224557,
+        "rtol": 2e-13,
+        "atol": 1e-13,
+        "passed": true
+      }
+    },
+    "oh": {
+      "median_seconds": {
+        "numpy": 0.025283346069045365,
+        "scalar": 2.4214277539867908
+      },
+      "scalar_over_numpy": 95.7716493447585,
+      "accuracy": {
+        "max_abs_error": 5.684341886080802e-14,
+        "rms_error": 2.248399819920846e-16,
+        "normalized_error": 0.0016740184951215505,
+        "rtol": 2e-13,
+        "atol": 1e-13,
+        "passed": true
+      }
+    }
+  },
+  "cpp_parity": {
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": true
+  },
+  "status": "passed"
+}

@@ -183,6 +183,8 @@ A run directory supplies `gpv_geom_ang.xyz`. GPView loads the available chart fi
 
 ## Python and verification
 
+The [recorded Python/C++ benchmark](benchmarks/2026-11-28/README.md) passes 36 numerical comparisons and eight additional C++ parity tests. It also checks frozen independent PySCF references for H2, water and unrestricted OH. NumPy batches speed up Python density computation by 50–97× over scalar Python; C++ remains faster in the measured end-to-end small-system CLI workloads. The report includes raw samples, accuracy tolerances, compiler/source hashes, figures, reproduction instructions and validation limits. All verification runs locally.
+
 The 3D constructors return a scene. The plotting functions return Matplotlib figures, which can also be used in notebooks or scripts.
 
 ```python

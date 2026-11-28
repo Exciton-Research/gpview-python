@@ -1,0 +1,13 @@
+test_atom_transition_matrices (test_cpp_parity.CppParity.test_atom_transition_matrices) ... ok
+test_bond_orders (test_cpp_parity.CppParity.test_bond_orders) ... ok
+test_cartesian_shell_expansion_and_mo_writer (test_cpp_parity.CppParity.test_cartesian_shell_expansion_and_mo_writer) ... ok
+test_grid_kernels (test_cpp_parity.CppParity.test_grid_kernels) ... ok
+test_natural_orbitals_and_differences (test_cpp_parity.CppParity.test_natural_orbitals_and_differences) ... ok
+test_nto (test_cpp_parity.CppParity.test_nto) ... ok
+test_rwf_records (test_cpp_parity.CppParity.test_rwf_records) ... ok
+test_s_through_f_grid_derivatives (test_cpp_parity.CppParity.test_s_through_f_grid_derivatives) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 5.225s
+
+OK
