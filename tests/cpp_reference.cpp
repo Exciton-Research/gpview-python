@@ -34,10 +34,12 @@ int main(int argc, char** argv) {
         d.getChargeTransferNumberMatrix(out+"/tdm.txt",input,out+"/overlap.txt",out,0);
         d.getSimplifiedTDM(out+"/tdm.txt",input,out,1);
         d.getSimplifiedTDM(out+"/tdm.txt",input,out,2);
-    } else if (job=="bonds") {
+    } else if (job=="bonds" || job=="bonds-mayer" || job=="bonds-wiberg" || job=="bonds-mulliken") {
         anadensitymatrix d;
         bool explicit_density = std::ifstream(out+"/alpha.txt").good();
-        for (int i=0;i<3;++i)
+        int first=job=="bonds-wiberg" ? 1 : job=="bonds-mulliken" ? 2 : 0;
+        int last=job=="bonds" ? 3 : first+1;
+        for (int i=first;i<last;++i)
             d.computeMayerBondOrder(out+"/overlap.txt",explicit_density ? out+"/alpha.txt" : "",
                                    explicit_density ? out+"/beta.txt" : "",input,out,i);
     } else {
