@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gpview"
-version = "0.2.2"
+version = "0.2.3"
 description = "Wavefunction analysis and molecular visualization"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.23", "scipy>=1.9"]

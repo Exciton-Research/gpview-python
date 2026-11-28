@@ -10,6 +10,7 @@ import vtk
 from vtkmodules.qt.QVTKRenderWindowInteractor import QVTKRenderWindowInteractor
 
 from .workbench import COMMAND_OPTIONS, DIRECTORY_OUTPUTS, PATH_OPTIONS, analysis_plan
+from .runtime import analysis_command
 
 ANALYSES = [('FCHK → WFX', 'fchk-to-wfx'), ('Wavefunction grid', 'grid'),
             ('Natural orbitals (NO)', 'no'), ('Natural difference orbitals (NDO)', 'ndo'),
@@ -456,7 +457,9 @@ class MainWindow(Q.QMainWindow):
         self.stage_stdout = ''
         self.log.appendPlainText(f'Running {stage[0]}…')
         self.statusBar().showMessage(f'Running {stage[0]}…')
-        self.process.setArguments(['-m', 'gpview', 'analyze', *stage])
+        command = analysis_command(stage)
+        self.process.setProgram(command[0])
+        self.process.setArguments(command[1:])
         self.process.start()
 
     def _read_stdout(self):
