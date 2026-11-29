@@ -171,8 +171,14 @@ def cube_scene(path, other=None, *, settings=None, field=1, other_field=1, **win
     if other:
         files.append((other, other_field))
     scene = Scene(len(files), **window_options)
-    actors = [draw_cube(renderer, read_cube(source, index), settings, center=bool(other))
-              for renderer, (source, index) in zip(scene.renderers, files)]
+    actors = []
+    for renderer, (source, index) in zip(scene.renderers, files):
+        cube = read_cube(source, index)
+        scene.panel_atoms.append(cube.atoms)
+        midpoint = (cube.atoms.xyz.min(axis=0)+cube.atoms.xyz.max(axis=0))/2 if cube.atoms.numbers else np.zeros(3)
+        scene.atom_offsets.append(-midpoint if other else np.zeros(3))
+        actors.append(draw_cube(renderer, cube, settings, center=bool(other)))
+    scene.surface_actors = [surface for surface, _ in actors]
 
     def toggle_box():
         for _, box in actors:

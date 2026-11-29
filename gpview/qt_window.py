@@ -13,6 +13,7 @@ from .workbench import COMMAND_OPTIONS, DIRECTORY_OUTPUTS, PATH_OPTIONS, analysi
 from .runtime import analysis_command
 from .qt_widgets import Section, CompactDoubleSpinBox
 from .qt_workspace import Workspace
+from .qt_inspector import AtomInspector
 
 ANALYSES = [('FCHK → WFX', 'fchk-to-wfx'), ('Wavefunction grid', 'grid'),
             ('Natural orbitals (NO)', 'no'), ('Natural difference orbitals (NDO)', 'ndo'),
@@ -53,6 +54,10 @@ class MainWindow(Q.QMainWindow):
         super().__init__()
         self.setWindowTitle('GPView Python — Wavefunction analysis')
         self.resize(1280, 850)
+        screen = Q.QApplication.primaryScreen()
+        if screen:
+            available = screen.availableGeometry()
+            self.resize(min(1280, available.width()), min(850, available.height()))
         self.settings = settings if settings is not None else QtCore.QSettings('GPView', 'GPView Python')
         font = self.font()
         font.setPointSizeF(max(10, font.pointSizeF()))
@@ -67,7 +72,12 @@ class MainWindow(Q.QMainWindow):
         self.scene = None
         self.current_path = None
         self.plot_canvas = None
+        self.plot_toolbar = None
         self.plot_request = None
+        self.table_path = None
+        self.selection_panel = 0
+        self.selection_actors = []
+        self._press_position = None
         self.process = QtCore.QProcess(self)
         self.process.setProgram(sys.executable)
         self.process.readyReadStandardOutput.connect(self._read_stdout)
@@ -88,8 +98,22 @@ class MainWindow(Q.QMainWindow):
         self.controls = Q.QTabWidget()
         self.controls.setMinimumWidth(320)
         splitter.addWidget(self.controls)
+        view_area = Q.QWidget()
+        view_layout = Q.QVBoxLayout(view_area)
+        view_layout.setContentsMargins(8, 4, 4, 0)
+        self.file_caption = Q.QLabel('Open a molecule, wavefunction or cube')
+        self.file_caption.setTextFormat(QtCore.Qt.TextFormat.PlainText)
+        self.file_caption.setTextInteractionFlags(QtCore.Qt.TextInteractionFlag.TextSelectableByMouse)
+        font = self.file_caption.font()
+        font.setBold(True)
+        self.file_caption.setFont(font)
+        view_layout.addWidget(self.file_caption)
         self.views = Q.QTabWidget()
-        splitter.addWidget(self.views)
+        view_layout.addWidget(self.views, 1)
+        self.legend = Q.QLabel('Drag to rotate · scroll to zoom · click atoms to measure')
+        self.legend.setWordWrap(True)
+        view_layout.addWidget(self.legend)
+        splitter.addWidget(view_area)
         splitter.setSizes([365, 915])
         splitter.setStretchFactor(1, 1)
         self.vtk_widget = QVTKRenderWindowInteractor(self)
@@ -99,7 +123,11 @@ class MainWindow(Q.QMainWindow):
         self.views.addTab(self.table, 'Matrix / table')
         self.plot_area = Q.QWidget()
         self.plot_layout = Q.QVBoxLayout(self.plot_area)
+        self.plot_empty = Q.QLabel('Choose Matrix contours, Density of states, Absorption spectrum or Optimization energy from the Plots menu.')
+        self.plot_empty.setWordWrap(True)
+        self.plot_layout.addWidget(self.plot_empty)
         self.views.addTab(self.plot_area, 'Plot')
+        self.views.currentChanged.connect(self._view_caption)
         self.log = Q.QPlainTextEdit()
         self.log.setReadOnly(True)
         self.log.setFont(QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.SystemFont.FixedFont))
@@ -109,12 +137,16 @@ class MainWindow(Q.QMainWindow):
         self.workspace = Workspace(self.settings)
         self.workspace.open_requested.connect(lambda path, source: self.open_path(Path(path), update_analysis=source))
         self.controls.addTab(self.workspace, 'Workspace')
+        self.atoms = AtomInspector()
+        self.atoms.selection_changed.connect(self._selection_changed)
+        self.controls.addTab(self.atoms, 'Atoms')
         self.current_job = None
         self._menus()
         self._build_camera_toolbar()
         self.statusBar().showMessage('Open an input or load a reference molecule')
         self.vtk_widget.Initialize()
         self.vtk_widget.GetRenderWindow().GetInteractor().SetInteractorStyle(vtk.vtkInteractorStyleTrackballCamera())
+        self.vtk_widget.installEventFilter(self)
         self.setAcceptDrops(True)
         if self.settings.value('window/geometry'):
             self.restoreGeometry(self.settings.value('window/geometry'))
@@ -187,7 +219,7 @@ class MainWindow(Q.QMainWindow):
     def _job_feedback(self):
         if self.running:
             elapsed = time.perf_counter()-self.started_at
-            self.job_status.setText(f'{self.stage_title} · step {self.stage_number}/{self.stage_count} · {elapsed:.0f}s')
+            self.job_status.setText(f'{"Cancelling" if self.cancelled else self.stage_title} · step {self.stage_number}/{self.stage_count} · {elapsed:.0f}s')
 
     def path_row(self, line, directory=False, save=False):
         row = Q.QWidget()
@@ -386,13 +418,15 @@ class MainWindow(Q.QMainWindow):
                       widget.toggled if isinstance(widget, Q.QCheckBox) else widget.valueChanged)
             signal.connect(lambda *_: self.validation_timer.start())
         self.fields['source'].currentIndexChanged.connect(self._analysis_context)
+        self.fields['job'].currentIndexChanged.connect(self._analysis_context)
         self._analysis_changed()
 
     def _analysis_options(self):
         return {name: (widget.currentData() if isinstance(widget, Q.QComboBox) else
                        widget.isChecked() if isinstance(widget, Q.QCheckBox) else
                        widget.value() if isinstance(widget, Q.QSpinBox) else widget.text())
-                for name in COMMAND_OPTIONS[self.analysis.currentData()] for widget in [self.fields[name]]}
+                for name in COMMAND_OPTIONS[self.analysis.currentData()] if name in self.active_options
+                for widget in [self.fields[name]]}
 
     def _validate_analysis(self):
         try:
@@ -407,12 +441,19 @@ class MainWindow(Q.QMainWindow):
     def _analysis_context(self):
         command = self.analysis.currentData()
         visible = set(COMMAND_OPTIONS[command])
+        if command == 'grid' and self.fields['job'].currentData() not in ('orbital', 'hole-particle', 'transition'):
+            visible.discard('orbital')
         if command == 'nto':
             source = self.fields['source'].currentData()
             if source != 'cis':
                 visible -= {'x_plus_y', 'x_minus_y'}
             if source == 'energies':
-                visible.discard('overlap')
+                visible = {'source'}
+            elif source == 'cis':
+                visible -= {'overlap', 'nstates', 'nob', 'nvb'}
+            elif source == 'tdm':
+                visible -= {'nob', 'nvb'}
+        self.active_options = visible
         for name, row in self.rows.items():
             row.setVisible(name in visible)
         self.advanced.setVisible(bool(visible.intersection({'nfc','nfv','noa','nva','nob','nvb','mseek'})))
@@ -478,10 +519,12 @@ class MainWindow(Q.QMainWindow):
             action.triggered.connect(lambda checked=False, kind=kind: self.choose_plot(kind))
         self.plot_sigma = self.decimal(.01, .000001, 100)
         self.plot_kernel = self.combo(['gaussian', 'lorentzian'])
-        row = Q.QHBoxLayout(); row.addWidget(Q.QLabel('Broadening width'))
+        self.plot_controls = Q.QWidget()
+        row = Q.QHBoxLayout(self.plot_controls); row.addWidget(Q.QLabel('Broadening width'))
         row.addWidget(self.plot_sigma); row.addWidget(self.plot_kernel)
         redraw = Q.QPushButton('Replot'); redraw.clicked.connect(self.redraw_plot)
-        row.addWidget(redraw); self.plot_layout.addLayout(row)
+        row.addWidget(redraw); self.plot_layout.addWidget(self.plot_controls)
+        self.plot_controls.hide()
 
     def _recent_files(self):
         self.recent_menu.clear()
@@ -509,8 +552,11 @@ class MainWindow(Q.QMainWindow):
         if path.suffix.lower() in ('.txt', '.dat', '.csv'):
             values = np.loadtxt(path, ndmin=2, delimiter=',' if path.suffix.lower() == '.csv' else None)
             self.table.setModel(ArrayModel(values, self.table))
+            self.table_path = path
             self.views.setCurrentWidget(self.table)
             self.statusBar().showMessage(f'{path.name} · {values.shape[0]} × {values.shape[1]}')
+            self.file_caption.setText(f'{path.name} · {values.shape[0]} × {values.shape[1]} matrix')
+            self.file_caption.setToolTip(str(path))
             if update_analysis:
                 self.workspace.add_input(path)
             return
@@ -570,12 +616,37 @@ class MainWindow(Q.QMainWindow):
         self.frame.blockSignals(True); self.frame.setRange(1, scene.count); self.frame.setValue(scene.index+1); self.frame.blockSignals(False)
         self.frame.setEnabled(scene.count > 1); self.play.setEnabled(scene.count > 1)
         self.frame_label.setText(f'Frame {scene.index+1} / {scene.count}')
+        previous = self.atoms.selected if preserve_camera else []
+        self.selection_panel = 0
+        self.atoms.set_frame(scene.atom_frame(), previous)
+        frame = scene.atom_frame()
+        count = len(frame.numbers) if frame is not None else 0
+        self.file_caption.setText(f'{path.name} · {count} atoms'+(f' · {scene.count} frames' if scene.count > 1 else ''))
+        self.file_caption.setToolTip(str(path))
+        self._cube_legend()
         self._view_context()
         self.views.setCurrentWidget(self.vtk_widget)
         window.Render()
         self.statusBar().showMessage(f'Loaded {path.name}')
         if update_analysis:
             self.workspace.add_input(path)
+
+    def _view_caption(self):
+        current = self.views.currentWidget()
+        self.legend.setVisible(current is self.vtk_widget)
+        if current is self.table and self.table_path:
+            model = self.table.model()
+            self.file_caption.setText(f'{self.table_path.name} · {model.rowCount()} × {model.columnCount()} matrix')
+            self.file_caption.setToolTip(str(self.table_path))
+        elif current is self.plot_area and self.plot_request:
+            self.file_caption.setText(f'{self.plot_request[1].name} · {self.plot_request[0]} plot')
+            self.file_caption.setToolTip(str(self.plot_request[1]))
+        elif self.current_path and self.scene:
+            frame = self.scene.atom_frame(self.selection_panel)
+            count = len(frame.numbers) if frame is not None else 0
+            self.file_caption.setText(f'{self.current_path.name} · {count} atoms'+(
+                f' · {self.scene.count} frames' if self.scene.count > 1 else ''))
+            self.file_caption.setToolTip(str(self.current_path))
 
     def reset_camera(self):
         if self.scene:
@@ -627,6 +698,123 @@ class MainWindow(Q.QMainWindow):
         if self.scene:
             self.scene.select(value-1); self.scene.window.Render()
             self.frame_label.setText(f'Frame {value} / {self.scene.count}')
+            self.atoms.set_frame(self.scene.atom_frame(self.selection_panel), self.atoms.selected)
+
+    def _cube_legend(self):
+        surfaces = getattr(self.scene, 'surface_actors', [])
+        if not surfaces:
+            self.legend.setText('Drag to rotate · scroll to zoom · click atoms to measure')
+            return
+        mapper = surfaces[0].GetMapper()
+        table = mapper.GetLookupTable()
+        colors = []
+        for value in mapper.GetScalarRange():
+            rgb = [0., 0., 0.]
+            table.GetColor(value, rgb)
+            colors.append('#'+''.join(f'{round(v*255):02x}' for v in rgb))
+        self.legend.setText(f'<span style="color:{colors[0]}">■</span> Lower / negative values &nbsp; '
+                            f'<span style="color:{colors[1]}">■</span> Higher / positive values &nbsp; '
+                            f'Field {self.field.value()} · cube-file scalar units')
+
+    def eventFilter(self, obj, event):
+        if obj is self.vtk_widget:
+            kind = event.type()
+            if kind == QtCore.QEvent.Type.MouseButtonPress and event.button() == QtCore.Qt.MouseButton.LeftButton:
+                self._press_position = event.position()
+                self._pick_dragged = False
+            elif kind == QtCore.QEvent.Type.MouseMove and self._press_position is not None:
+                self._pick_dragged |= (event.position()-self._press_position).manhattanLength() > 4
+            elif kind == QtCore.QEvent.Type.MouseButtonRelease and event.button() == QtCore.Qt.MouseButton.LeftButton:
+                if self._press_position is not None and not self._pick_dragged:
+                    ratio = self.vtk_widget.devicePixelRatioF()
+                    height = self.vtk_widget.GetRenderWindow().GetSize()[1]
+                    self.pick_atom(round(event.position().x()*ratio), height-1-round(event.position().y()*ratio))
+                self._press_position = None
+        return super().eventFilter(obj, event)
+
+    def pick_atom(self, x, y):
+        if not self.scene:
+            return
+        renderer = self.scene.interactor.FindPokedRenderer(x, y)
+        if renderer not in self.scene.renderers:
+            return
+        panel = self.scene.renderers.index(renderer)
+        frame = self.scene.atom_frame(panel)
+        if frame is None:
+            return
+        selector = vtk.vtkHardwareSelector()
+        selector.SetRenderer(renderer)
+        # Molecule atoms are point glyphs; cell association aliases atom IDs.
+        selector.SetFieldAssociation(vtk.vtkDataObject.FIELD_ASSOCIATION_POINTS)
+        width, height = self.scene.window.GetSize()
+        selector.SetArea(max(0,int(x)-1), max(0,int(y)-1), min(width-1,int(x)+1), min(height-1,int(y)+1))
+        selection = selector.Select()
+        picked = []
+        if selection:
+            for actor in renderer.GetActors():
+                mapper = actor.GetMapper()
+                if isinstance(mapper, vtk.vtkMoleculeMapper):
+                    atom_ids, bond_ids = vtk.vtkIdTypeArray(), vtk.vtkIdTypeArray()
+                    mapper.GetSelectedAtomsAndBonds(selection, atom_ids, bond_ids)
+                    picked.extend(int(atom_ids.GetValue(i)) for i in range(atom_ids.GetNumberOfValues()))
+        if picked:
+            index = next((i for i in picked if 0 <= i < len(frame.numbers)), None)
+            if index is not None:
+                if panel != self.selection_panel:
+                    self.selection_panel = panel
+                    self.atoms.set_frame(frame)
+                selected = self.atoms.selected
+                self.atoms.select([i for i in selected if i != index] if index in selected else [*selected, index])
+                self.statusBar().showMessage(self.atoms.summary.text().replace('\n', ' · '))
+        else:
+            self.statusBar().showMessage('Click an atom, or select its row in the Atoms panel.')
+        self.scene.window.Render()
+
+    def _selection_changed(self, selected):
+        for renderer, actor in self.selection_actors:
+            renderer.RemoveViewProp(actor)
+        self.selection_actors.clear()
+        if not self.scene:
+            return
+        frame = self.atoms.frame
+        renderer = self.scene.renderers[self.selection_panel]
+        offset = self.scene.atom_offsets[self.selection_panel] if self.scene.atom_offsets else np.zeros(3)
+        points = [frame.xyz[i]+offset for i in selected] if frame is not None else []
+        from .scene import poly_actor
+        molecule_mapper = next((actor.GetMapper() for actor in renderer.GetActors()
+                                if isinstance(actor.GetMapper(), vtk.vtkMoleculeMapper)), None)
+        from .structures import ELEMENTS
+        for index, point in zip(selected, points):
+            sphere = vtk.vtkSphereSource()
+            sphere.SetCenter(*point)
+            radius = .35
+            if molecule_mapper:
+                radius = molecule_mapper.GetAtomicRadiusScaleFactor()
+                if molecule_mapper.GetAtomicRadiusType() == molecule_mapper.VDWRadius:
+                    radius *= ELEMENTS.GetVDWRadius(frame.numbers[index])
+                elif molecule_mapper.GetAtomicRadiusType() == molecule_mapper.CovalentRadius:
+                    radius *= ELEMENTS.GetCovalentRadius(frame.numbers[index])
+            sphere.SetRadius(radius+.035)
+            sphere.SetThetaResolution(16)
+            sphere.SetPhiResolution(10)
+            actor = poly_actor(renderer, sphere)
+            actor.GetProperty().SetRepresentationToWireframe()
+            actor.GetProperty().SetOpacity(.75)
+            actor.GetProperty().SetLineWidth(1.5)
+            self.selection_actors.append((renderer, actor))
+        for left, right in zip(points, points[1:]):
+            line = vtk.vtkLineSource()
+            line.SetPoint1(*left)
+            line.SetPoint2(*right)
+            actor = poly_actor(renderer, line)
+            actor.GetProperty().SetLineWidth(3)
+            self.selection_actors.append((renderer, actor))
+        for _, actor in self.selection_actors:
+            actor.GetProperty().SetColor(.85,.48,.03)
+            actor.SetUseBounds(False)
+            actor.PickableOff()
+        if self.scene:
+            self.scene.window.Render()
 
     def _advance(self):
         if self.scene and self.scene.count > 1:
@@ -652,7 +840,7 @@ class MainWindow(Q.QMainWindow):
         if not self.plot_request:
             return
         try:
-            from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+            from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
             from matplotlib import pyplot as plt
             from . import plots
             kind, path = self.plot_request
@@ -664,10 +852,16 @@ class MainWindow(Q.QMainWindow):
                 figure = plots.spectrum_plot(path, spectrum=kind == 'spectrum', sigma=self.plot_sigma.value(),
                                              kind=self.plot_kernel.currentData())
             if self.plot_canvas:
+                self.plot_layout.removeWidget(self.plot_toolbar)
+                self.plot_toolbar.deleteLater()
                 self.plot_layout.removeWidget(self.plot_canvas)
                 plt.close(self.plot_canvas.figure)
                 self.plot_canvas.deleteLater()
             self.plot_canvas = FigureCanvasQTAgg(figure)
+            self.plot_toolbar = NavigationToolbar2QT(self.plot_canvas, self.plot_area)
+            self.plot_empty.hide()
+            self.plot_controls.setVisible(kind in ('dos', 'spectrum'))
+            self.plot_layout.addWidget(self.plot_toolbar)
             self.plot_layout.addWidget(self.plot_canvas)
             self.plot_canvas.draw()
             self.views.setCurrentWidget(self.plot_area)

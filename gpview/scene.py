@@ -149,6 +149,7 @@ def draw_pdb(renderer, path, style, bond_mode, labels, vdw_overlay):
         actor = molecule_actor(renderer, molecule, style)
         actor.GetMapper().SetRenderBonds(bond_mode != "none")
         actor.GetMapper().SetUseMultiCylindersForBonds(bond_mode == "multiple")
+    return item
 
 
 class Scene:
@@ -172,6 +173,14 @@ class Scene:
         self.interactor = None
         self.frame_slider = None
         self.shortcuts = {}
+        self.atom_frames = []
+        self.panel_atoms = []
+        self.atom_offsets = []
+
+    def atom_frame(self, panel=0):
+        if self.panel_atoms:
+            return self.panel_atoms[panel]
+        return self.atom_frames[self.index] if self.atom_frames else None
 
     def fit(self, extra_bounds=None):
         bounds = vtk.vtkBoundingBox()
@@ -326,11 +335,12 @@ def molecule_scene(path, *, style="ball-stick", bond_mode="single", labels=False
             raise ValueError(f"missing PDB file {path}")
         if charges:
             raise ValueError("Mulliken labels require a Gaussian log")
-        draw_pdb(renderer, path, style, bond_mode, labels, vdw_overlay)
+        scene.atom_frames = [draw_pdb(renderer, path, style, bond_mode, labels, vdw_overlay)]
     else:
         if style not in STYLES:
             raise ValueError(f"{style} requires a PDB file")
         frames = read_frames(path)
+        scene.atom_frames = frames
         scene.count = len(frames)
         if charges and not any(f.charges is not None for f in frames):
             raise ValueError("no Mulliken charges in this input")

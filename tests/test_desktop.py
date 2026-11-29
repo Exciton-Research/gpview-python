@@ -148,6 +148,12 @@ class DesktopTests(unittest.TestCase):
         np.testing.assert_allclose(camera.GetDirectionOfProjection(), (0,0,-1), atol=1e-12)
         self.window.parallel.setChecked(True)
         self.assertTrue(camera.GetParallelProjection())
+        self.window.analysis.setCurrentIndex(self.window.analysis.findData('nto'))
+        self.window.fields['overlap'].setText('/missing/unused-overlap.txt')
+        self.window.fields['source'].setCurrentIndex(self.window.fields['source'].findData('energies'))
+        self.assertTrue(self.window._validate_analysis())
+        self.assertNotIn('overlap', self.window._analysis_options())
+        self.assertFalse(self.window.advanced.isVisible())
 
     def test_workspace_keeps_jobs_outputs_and_history_after_reopen(self):
         from gpview.qt_window import MainWindow
@@ -179,6 +185,57 @@ class DesktopTests(unittest.TestCase):
             self.assertIn('Running bond-order', reopened.workspace.jobs[1]['log'])
         finally:
             reopened.close()
+
+    def test_atom_selection_measurement_and_trajectory_updates(self):
+        source = self.directory/'measure.xyz'
+        source.write_text('3\nfirst\nH 0 0 0\nO 1 0 0\nH 1 1 0\n3\nsecond\nH 0 0 0\nO 2 0 0\nH 2 2 0\n')
+        self.window.load_path(source)
+        self.window.atoms.select([2,1,0])
+        self.assertEqual(self.window.atoms.selected, [2,1,0])
+        self.assertIn('H3 → O2 → H1', self.window.atoms.summary.text())
+        self.assertIn('Distance: 1.0000 Å', self.window.atoms.summary.text())
+        self.assertIn('Angle: 90.00°', self.window.atoms.summary.text())
+        self.window.frame.setValue(2)
+        self.assertIn('Distance: 2.0000 Å', self.window.atoms.summary.text())
+        self.assertEqual(self.window.atoms.selected, [2,1,0])
+        self.window.atoms.select([])
+        self.assertFalse(self.window.selection_actors)
+
+    def test_viewport_atom_picking_uses_visible_molecule_geometry(self):
+        from PySide6.QtCore import Qt, QPoint
+        source = self.directory/'pick.xyz'
+        source.write_text('2\npicking\nH 0 0 0\nH 2 0 0\n')
+        self.window.load_path(source)
+        self.window.camera_preset((0,0,1), (0,1,0))
+        self.app.processEvents()
+        renderer = self.window.scene.renderers[0]
+        for point in ((0,0,0), (2,0,0)):
+            renderer.SetWorldPoint(*point, 1)
+            renderer.WorldToDisplay()
+            x, y, _ = renderer.GetDisplayPoint()
+            ratio = self.window.vtk_widget.devicePixelRatioF()
+            height = self.window.scene.window.GetSize()[1]
+            self.QTest.mouseClick(self.window.vtk_widget, Qt.MouseButton.LeftButton,
+                                 Qt.KeyboardModifier.NoModifier,
+                                 QPoint(round(x/ratio), round((height-1-y)/ratio)))
+        self.assertEqual(self.window.atoms.selected, [0,1])
+        self.assertIn('Distance: 2.0000 Å', self.window.atoms.summary.text())
+
+    def test_paired_cubes_show_context_legend_and_physical_atom_coordinates(self):
+        source = self.directory/'atoms.cub'
+        source.write_text('title\nfield\n2 -1 -1 -1\n-2 2 0 0\n-2 0 2 0\n-2 0 0 2\n'
+                          '1 0 0 0 0\n1 0 2 0 0\n'+'0 '*8+'\n')
+        self.window.other_cube.setText(str(source))
+        self.window.load_path(source)
+        self.assertTrue(self.window.cube_section.isVisible())
+        self.assertFalse(self.window.molecule_section.isVisible())
+        self.assertEqual(len(self.window.scene.renderers), 2)
+        self.assertIn('Field 1', self.window.legend.text())
+        self.assertIn('cube-file scalar units', self.window.legend.text())
+        np.testing.assert_allclose(self.window.scene.atom_offsets[1], (-1,0,0))
+        self.window.selection_panel = 1
+        self.window.atoms.set_frame(self.window.scene.atom_frame(1), [0,1])
+        self.assertIn('Distance: 2.0000 Å', self.window.atoms.summary.text())
 
     def test_spectral_plot_uses_the_shared_python_kernel(self):
         source = self.directory/'energies.txt'
