@@ -1,0 +1,43 @@
+{
+  "application": "GPView Python",
+  "version": "0.2.5",
+  "target": "macos-arm64",
+  "application_commit": "4fc963020062bf12355b0aff47ba092c4e9959b3",
+  "python": "3.13.18",
+  "python_source": {
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.13.18%2B20261124-aarch64-apple-darwin-install_only_stripped.tar.gz",
+    "sha256": "296f0903cccda15a5c9d3d8393cd2204718aeffd9b095a00f812d75c7b1c0967",
+    "wheel_platform": "macosx_14_0_arm64",
+    "python_version": "3.13.18",
+    "requirements": "macos-requirements.txt"
+  },
+  "wheels": {
+    "PySide6_Essentials-6.8.3-cp39-abi3-macosx_12_0_universal2.whl": "aa56c135db924ecfaf50088baf32f737d28027419ca5fee67c0c7141b29184e3",
+    "contourpy-1.4.0-cp313-cp313-macosx_11_0_arm64.whl": "196759a3e4db60e1546167e361090ebb6d199aa3aafc9e34ea17a5ac3b23e814",
+    "cycler-0.12.1-py3-none-any.whl": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+    "fonttools-4.68.0-cp313-cp313-macosx_10_13_universal2.whl": "f15de48b82a816c72f358e772792801bd3788a156caa76e1806cb0aa8148cd61",
+    "gpview-0.2.5-py3-none-any.whl": "a4cbdf30881080ff6871aa0969b4047343f22533b435b57b6901274827613bc7",
+    "imageio_ffmpeg-0.8.1-py3-none-macosx_12_0_arm64.whl": "5636d691e36e5274b13fe38182b1f627b2e35dcecc63944012c2470f9484fc45",
+    "kiwisolver-1.5.1-cp313-cp313-macosx_11_0_arm64.whl": "77a4c8187a5948d7f8795adb765a3c7b553d07d86d88e43038fc32fc1fb9a3f3",
+    "matplotlib-3.11.2-cp313-cp313-macosx_11_0_arm64.whl": "2a8285cea8ef4d92aa041d1c33788bcae82248503300f93f1ca2136b9049452f",
+    "numpy-2.5.5-cp313-cp313-macosx_14_0_arm64.whl": "e0cf407a83118faf0463ade48a4533982f1737c7c58aac29e08855f7d9ad2977",
+    "packaging-26.4-py3-none-any.whl": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+    "pillow-13.0.0-cp313-cp313-macosx_11_0_arm64.whl": "f11a3c1358bb3c68012a7b1f41b223c3db9f7bfde90b481df028cfe1c3363313",
+    "pyparsing-3.3.3-py3-none-any.whl": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4",
+    "python_dateutil-4.0.0-py3-none-any.whl": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+    "scipy-1.18.1-cp313-cp313-macosx_14_0_arm64.whl": "ea324d9dd34c38bfb9bec8ca4d1b407db97dbb74029f566b8e322b1b6fe56fe6",
+    "shiboken6-6.8.3-cp39-abi3-macosx_12_0_universal2.whl": "483efc7dd53c69147b8a8ade71f7619c79ffc683efcb1dc4f4cb6c40bb23d29b",
+    "tzdata-2026.6-py2.py3-none-any.whl": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+    "vtk-9.7.2-cp313-cp313-macosx_11_0_arm64.whl": "b794ab0bf566521b7b20f05007b2fe8a05125ff1199f954d3a39412105f6de3e"
+  },
+  "qt": "6.8.3",
+  "vtk": "9.7.2",
+  "runtime_verification": "requires macOS host",
+  "signing": "unsigned development build",
+  "minimum_macos": "14.0",
+  "verification": {
+    "report": "packaging/validation/2026-11-29-ui-0.2.5/macos-arm64.json",
+    "native_runtime_tested": false,
+    "windows_wine_tested": false
+  }
+}

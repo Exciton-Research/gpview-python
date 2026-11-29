@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "version": "0.2.5",
+  "environment": "Wine 10 on Linux",
+  "native_windows_tested": false,
+  "silent_install": true,
+  "installed_pythonw_gui_worker": true,
+  "atom_measurements": true,
+  "persistent_history": true,
+  "uninstall": true,
+  "uninstaller_self_removed": true,
+  "all_owned_files_removed": 5438,
+  "user_added_files_preserved": true,
+  "desktop_shortcut_removed": true,
+  "start_menu_shortcut_removed": true,
+  "uninstall_registration_removed": true
+}

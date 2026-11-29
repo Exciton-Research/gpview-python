@@ -32,5 +32,10 @@
   "vtk": "9.7.2",
   "runtime_verification": "not yet run",
   "signing": "unsigned development build",
-  "minimum_glibc": "2.39"
+  "minimum_glibc": "2.39",
+  "verification": {
+    "report": "packaging/validation/2026-11-29-ui-0.2.5/linux-runtime.json",
+    "native_runtime_tested": true,
+    "windows_wine_tested": false
+  }
 }

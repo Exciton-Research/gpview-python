@@ -1,0 +1,35 @@
+{
+  "version": "0.2.5",
+  "installers": [
+    {
+      "filename": "GPView-Python-0.2.5-linux-x86_64.AppImage",
+      "bytes": 370555384,
+      "sha256": "2cee0ebd1cff545d2d534df0decb91abcf45dd7fbce62df3a1cc63168dc96963"
+    },
+    {
+      "filename": "GPView-Python-0.2.5-linux-x86_64.deb",
+      "bytes": 350282512,
+      "sha256": "cac6ca41c5d6ed06f65d7b5df428670901ee4637ee3ec436ca74147731598879"
+    },
+    {
+      "filename": "GPView-Python-0.2.5-linux-x86_64.tar.gz",
+      "bytes": 408968022,
+      "sha256": "8c179cd88b9f6a2acac04b29d1f775870ab58a04177d402590fc940b8f099423"
+    },
+    {
+      "filename": "GPView-Python-0.2.5-macos-arm64-unsigned.dmg",
+      "bytes": 331229236,
+      "sha256": "0fea657ff3776481a654f898a31ab3801928431accab8a2c0c0558c8fcfca5aa"
+    },
+    {
+      "filename": "GPView-Python-0.2.5-macos-x86_64-unsigned.dmg",
+      "bytes": 348170402,
+      "sha256": "4e93718766f0040fcaa9a2c560d36846eff67a96561339bf1e1a471c49d4d04b"
+    },
+    {
+      "filename": "GPView-Python-0.2.5-windows-x86_64-setup.exe",
+      "bytes": 272537595,
+      "sha256": "f0867e9b2844c5aa304d348073fa9487e6c9b8591bc30d152ed5d13c145205dc"
+    }
+  ]
+}
