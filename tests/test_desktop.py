@@ -41,7 +41,7 @@ class DesktopTests(unittest.TestCase):
 
     def wait_analysis(self):
         import time
-        deadline = time.monotonic()+30
+        deadline = time.monotonic()+float(os.environ.get('GPVIEW_QT_JOB_TIMEOUT', '30'))
         while self.window.running and time.monotonic() < deadline:
             self.QTest.qWait(10)
         self.assertFalse(self.window.running, self.window.log.toPlainText())
