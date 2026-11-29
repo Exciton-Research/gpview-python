@@ -1,0 +1,15 @@
+{
+  "status": "structure-passed-runtime-unverified",
+  "architecture": "x86_64",
+  "image_sha256": "fe6ce984065711a252f57e00b217c00a4bddad116345eb925173d96c30af2bf6",
+  "udif_trailer": true,
+  "filesystem_check": "passed",
+  "round_trip_files": 9186,
+  "symlinks": 10,
+  "mach_o_files": 764,
+  "maximum_binary_minimum_macos": "14.0.0",
+  "native_runtime_tested": false,
+  "developer_id_signed": false,
+  "notarized": false,
+  "note": "Image structure, bytes, modes, links and Mach-O headers checked on Linux; macOS launch/render tests remain required."
+}

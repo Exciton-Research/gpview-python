@@ -1,0 +1,2 @@
+Installed 0.2.4 desktop, measurements, history and console worker passed
+0.2.4 install/uninstall, owned-file removal, registry cleanup and preservation of user data passed

@@ -1,0 +1,14 @@
+{
+  "environment": "Wine 10 on Linux; native UCRT and ICU test dependencies",
+  "native_windows_tested": false,
+  "prefix": "Z:\\home\\tshi\\legacy-GPView\\gpview-python\\build\\package-verification\\GPView Installed 0.2.4\\python",
+  "executable": "Z:\\home\\tshi\\legacy-GPView\\gpview-python\\build\\package-verification\\GPView Installed 0.2.4\\python\\pythonw.exe",
+  "status": "passed",
+  "worker": "Z:\\home\\tshi\\legacy-GPView\\gpview-python\\build\\package-verification\\GPView Installed 0.2.4\\python\\python.exe",
+  "density_integral": 10.000763374043848,
+  "reference_integral": 10.00076198304426,
+  "qt_vtk_rendering": true,
+  "atom_measurements": true,
+  "workspace_history": true,
+  "installed_import": "Z:\\home\\tshi\\legacy-GPView\\gpview-python\\build\\package-verification\\GPView Installed 0.2.4\\python\\Lib\\site-packages\\gpview\\__init__.py"
+}
