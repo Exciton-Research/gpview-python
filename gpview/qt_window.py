@@ -9,8 +9,9 @@ from PySide6 import QtCore, QtGui, QtWidgets as Q
 import vtk
 from vtkmodules.qt.QVTKRenderWindowInteractor import QVTKRenderWindowInteractor
 
-from .workbench import COMMAND_OPTIONS, DIRECTORY_OUTPUTS, PATH_OPTIONS, analysis_plan
+from .workbench import COMMAND_OPTIONS, DIRECTORY_OUTPUTS, PATH_OPTIONS, analysis_plan, validate_inputs
 from .runtime import analysis_command
+from .qt_widgets import Section, CompactDoubleSpinBox
 
 ANALYSES = [('FCHK → WFX', 'fchk-to-wfx'), ('Wavefunction grid', 'grid'),
             ('Natural orbitals (NO)', 'no'), ('Natural difference orbitals (NDO)', 'ndo'),
@@ -47,10 +48,21 @@ class ArrayModel(QtCore.QAbstractTableModel):
 class MainWindow(Q.QMainWindow):
     analysis_finished = QtCore.Signal(bool)
 
-    def __init__(self):
+    def __init__(self, settings=None):
         super().__init__()
         self.setWindowTitle('GPView Python — Wavefunction analysis')
         self.resize(1280, 850)
+        self.settings = settings if settings is not None else QtCore.QSettings('GPView', 'GPView Python')
+        font = self.font()
+        font.setPointSizeF(max(10, font.pointSizeF()))
+        self.setFont(font)
+        self.setStyleSheet('''
+            QToolButton[sectionHeading="true"] { border: none; font-weight: 600; padding: 6px 2px; text-align: left; }
+            QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox { min-height: 25px; }
+            QPushButton { padding: 5px 10px; }
+            QTabBar::tab { padding: 7px 10px; }
+            QToolBar { spacing: 7px; padding: 4px; }
+        ''')
         self.scene = None
         self.current_path = None
         self.plot_canvas = None
@@ -70,10 +82,10 @@ class MainWindow(Q.QMainWindow):
         self.play_timer = QtCore.QTimer(self)
         self.play_timer.setInterval(100)
         self.play_timer.timeout.connect(self._advance)
-        splitter = Q.QSplitter()
+        splitter = self.splitter = Q.QSplitter()
         self.setCentralWidget(splitter)
         self.controls = Q.QTabWidget()
-        self.controls.setMinimumWidth(350)
+        self.controls.setMinimumWidth(320)
         splitter.addWidget(self.controls)
         self.views = Q.QTabWidget()
         splitter.addWidget(self.views)
@@ -90,17 +102,23 @@ class MainWindow(Q.QMainWindow):
         self.log = Q.QPlainTextEdit()
         self.log.setReadOnly(True)
         self.log.setFont(QtGui.QFontDatabase.systemFont(QtGui.QFontDatabase.SystemFont.FixedFont))
-        self.views.addTab(self.log, 'Analysis log')
+        self._build_job_dock()
         self._build_view_controls()
         self._build_analysis_controls()
         self.outputs = Q.QListWidget()
         self.outputs.itemDoubleClicked.connect(lambda item: self.open_path(Path(item.text())))
         self.controls.addTab(self.outputs, 'Output files')
         self._menus()
+        self._build_camera_toolbar()
         self.statusBar().showMessage('Open an input or load a reference molecule')
         self.vtk_widget.Initialize()
         self.vtk_widget.GetRenderWindow().GetInteractor().SetInteractorStyle(vtk.vtkInteractorStyleTrackballCamera())
         self.setAcceptDrops(True)
+        if self.settings.value('window/geometry'):
+            self.restoreGeometry(self.settings.value('window/geometry'))
+        if self.settings.value('window/splitter'):
+            self.splitter.restoreState(self.settings.value('window/splitter'))
+        self._view_context()
 
     @staticmethod
     def combo(values, current=None):
@@ -123,11 +141,51 @@ class MainWindow(Q.QMainWindow):
 
     @staticmethod
     def decimal(value, minimum=-10000, maximum=10000):
-        widget = Q.QDoubleSpinBox()
+        widget = CompactDoubleSpinBox()
         widget.setDecimals(6)
         widget.setRange(minimum, maximum)
         widget.setValue(value)
         return widget
+
+    def _build_job_dock(self):
+        self.job_dock = Q.QDockWidget('Calculations', self)
+        self.job_dock.setObjectName('calculationsDock')
+        self.job_dock.setAllowedAreas(QtCore.Qt.DockWidgetArea.BottomDockWidgetArea)
+        body = Q.QWidget()
+        layout = Q.QVBoxLayout(body)
+        row = Q.QHBoxLayout()
+        self.job_status = Q.QLabel('No calculation running')
+        self.job_progress = Q.QProgressBar()
+        self.job_progress.setMaximumWidth(190)
+        self.job_progress.setRange(0, 1)
+        self.job_progress.setTextVisible(False)
+        self.job_cancel = Q.QPushButton('Cancel')
+        self.job_cancel.setEnabled(False)
+        self.job_cancel.clicked.connect(self.cancel_analysis)
+        self.log_toggle = Q.QToolButton()
+        self.log_toggle.setText('Show log')
+        self.log_toggle.setCheckable(True)
+        self.log_toggle.toggled.connect(self.log.setVisible)
+        self.log_toggle.toggled.connect(lambda checked: self.log_toggle.setText('Hide log' if checked else 'Show log'))
+        row.addWidget(self.job_status, 1)
+        row.addWidget(self.job_progress)
+        row.addWidget(self.job_cancel)
+        row.addWidget(self.log_toggle)
+        layout.addLayout(row)
+        self.log.setMinimumHeight(100)
+        self.log.hide()
+        layout.addWidget(self.log)
+        self.job_dock.setWidget(body)
+        self.addDockWidget(QtCore.Qt.DockWidgetArea.BottomDockWidgetArea, self.job_dock)
+        self.job_dock.hide()
+        self.job_clock = QtCore.QTimer(self)
+        self.job_clock.setInterval(500)
+        self.job_clock.timeout.connect(self._job_feedback)
+
+    def _job_feedback(self):
+        if self.running:
+            elapsed = time.perf_counter()-self.started_at
+            self.job_status.setText(f'{self.stage_title} · step {self.stage_number}/{self.stage_count} · {elapsed:.0f}s')
 
     def path_row(self, line, directory=False, save=False):
         row = Q.QWidget()
@@ -149,62 +207,117 @@ class MainWindow(Q.QMainWindow):
         return row
 
     def _build_view_controls(self):
+        scroll = Q.QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(Q.QFrame.Shape.NoFrame)
         page = Q.QWidget()
-        form = Q.QFormLayout(page)
+        layout = Q.QVBoxLayout(page)
+        layout.setSpacing(8)
+        source = Section('Open data')
         self.path = Q.QLineEdit()
-        form.addRow('Input', self.path_row(self.path))
+        self.path.setPlaceholderText('Molecule, wavefunction or cube file')
+        self.path.returnPressed.connect(lambda: self.open_path(Path(self.path.text())))
+        source.form.addRow(self.path_row(self.path))
         button = Q.QPushButton('Open in viewer')
         button.clicked.connect(lambda: self.open_path(Path(self.path.text())))
-        form.addRow(button)
+        source.form.addRow(button)
         self.references = self.combo([('Water · RHF', 'water'), ('H₂ · RHF', 'h2'), ('OH · UHF', 'oh')])
-        form.addRow('Reference molecule', self.references)
-        reference = Q.QPushButton('Load reference')
+        reference = Q.QPushButton('Load example')
         reference.clicked.connect(lambda: self.open_path(Path(__file__).with_name('reference_data')/
                                                         self.references.currentData()/'wavefunction.fchk'))
-        form.addRow(reference)
-        self.style = self.combo(['ball-stick', 'liquorice', 'vdw', 'fast', 'ribbon', 'sphere-tube', 'point-line'])
-        self.bonds = self.combo(['single', 'multiple', 'none'])
+        source.form.addRow(self.references, reference)
+        layout.addWidget(source)
+        self.molecule_section = Section('Molecule appearance')
+        form = self.molecule_section.form
+        self.style = self.combo([('Ball and stick', 'ball-stick'), ('Sticks', 'liquorice'),
+                                 ('Space filling', 'vdw'), ('Fast', 'fast'),
+                                 ('Protein ribbon', 'ribbon'), ('Spheres and tubes', 'sphere-tube'),
+                                 ('Points and lines', 'point-line')])
+        self.bonds = self.combo([('Single', 'single'), ('Multiple', 'multiple'), ('Hidden', 'none')])
         self.labels = Q.QCheckBox('Atom labels')
         self.charges = Q.QCheckBox('Mulliken charges')
-        self.axes = Q.QCheckBox('Orientation axes'); self.axes.setChecked(True)
-        form.addRow('Molecule style', self.style)
+        self.charges.setToolTip('Available when Mulliken charges are present in a Gaussian log.')
+        form.addRow('Representation', self.style)
         form.addRow('Bonds', self.bonds)
-        form.addRow(self.labels); form.addRow(self.charges); form.addRow(self.axes)
+        form.addRow(self.labels)
+        form.addRow(self.charges)
+        layout.addWidget(self.molecule_section)
+        self.cube_section = Section('Cube surfaces')
+        form = self.cube_section.form
         self.other_cube = Q.QLineEdit()
-        form.addRow('Paired cube', self.path_row(self.other_cube))
+        self.other_cube.setPlaceholderText('Optional second cube')
+        form.addRow('Compare with', self.path_row(self.other_cube))
         self.field = self.number(1, 1)
-        form.addRow('Cube field (1-based)', self.field)
+        form.addRow('Field index', self.field)
+        self.field.setToolTip('One-based field index in a multi-field cube.')
         self.iso_low, self.iso_high = self.decimal(-.03), self.decimal(.03)
-        form.addRow('Isovalue minimum', self.iso_low)
-        form.addRow('Isovalue maximum', self.iso_high)
+        self.iso_low.setSingleStep(.005)
+        self.iso_high.setSingleStep(.005)
+        form.addRow('Negative isovalue', self.iso_low)
+        form.addRow('Positive isovalue', self.iso_high)
         self.opacity = self.decimal(.65, 0, 1)
+        self.opacity.setDecimals(2)
+        self.opacity.setSingleStep(.05)
         self.contours = self.number(2, 1, 100)
         self.wireframe = Q.QCheckBox('Wireframe')
-        self.bounds = Q.QCheckBox('Bounding box'); self.bounds.setChecked(True)
+        self.bounds = Q.QCheckBox('Bounding box')
+        self.bounds.setChecked(True)
         form.addRow('Opacity', self.opacity)
         form.addRow('Contour count', self.contours)
-        form.addRow(self.wireframe); form.addRow(self.bounds)
-        apply = Q.QPushButton('Apply view settings')
-        apply.clicked.connect(lambda: self.open_path(self.current_path) if self.current_path else None)
-        form.addRow(apply)
-        reset = Q.QPushButton('Reset camera')
-        reset.clicked.connect(self.reset_camera)
-        form.addRow(reset)
+        form.addRow(self.wireframe)
+        form.addRow(self.bounds)
+        note = Q.QLabel('Isovalues use the scalar units stored in the cube file.')
+        note.setWordWrap(True)
+        form.addRow(note)
+        layout.addWidget(self.cube_section)
+        self.view_section = Section('Display')
+        self.axes = Q.QCheckBox('Orientation axes')
+        self.axes.setChecked(True)
+        self.background = self.combo([('Soft gray', 'soft'), ('White', 'white')])
+        self.view_section.form.addRow(self.axes)
+        self.view_section.form.addRow('Background', self.background)
+        apply = Q.QPushButton('Apply appearance')
+        apply.clicked.connect(self.apply_view_settings)
+        self.view_section.form.addRow(apply)
+        layout.addWidget(self.view_section)
+        self.trajectory_section = Section('Trajectory')
         self.frame = Q.QSlider(QtCore.Qt.Orientation.Horizontal)
         self.frame.setRange(1, 1)
         self.frame.valueChanged.connect(self._frame_changed)
         self.frame_label = Q.QLabel('Frame 1 / 1')
-        form.addRow(self.frame_label, self.frame)
+        self.trajectory_section.form.addRow(self.frame_label)
+        self.trajectory_section.form.addRow(self.frame)
         self.play = Q.QPushButton('Play / pause')
         self.play.clicked.connect(lambda: self.play_timer.stop() if self.play_timer.isActive() else self.play_timer.start())
-        form.addRow(self.play)
-        self.controls.addTab(page, 'View')
+        self.trajectory_section.form.addRow(self.play)
+        layout.addWidget(self.trajectory_section)
+        layout.addStretch()
+        scroll.setWidget(page)
+        self.controls.addTab(scroll, 'View')
+
+    def _view_context(self):
+        cube = bool(self.current_path and self.current_path.suffix.lower() in ('.cub', '.cube'))
+        self.cube_section.setVisible(cube)
+        self.molecule_section.setVisible(bool(self.scene) and not cube)
+        self.view_section.setVisible(bool(self.scene))
+        self.trajectory_section.setVisible(bool(self.scene and self.scene.count > 1))
+        self.charges.setEnabled(bool(self.current_path and self.current_path.suffix.lower() in ('.log', '.out')))
+
+    def apply_view_settings(self):
+        if self.current_path:
+            try:
+                self.load_path(self.current_path, update_analysis=False, preserve_camera=True)
+            except (OSError, ValueError) as exc:
+                self.show_error(str(exc))
 
     def _build_analysis_controls(self):
         page = Q.QWidget()
         layout = Q.QVBoxLayout(page)
         self.analysis = self.combo(ANALYSES, 'grid')
         layout.addWidget(self.analysis)
+        self.analysis_help = Q.QLabel()
+        self.analysis_help.setWordWrap(True)
+        layout.addWidget(self.analysis_help)
         scroll = Q.QScrollArea(); scroll.setWidgetResizable(True)
         self.analysis_body = Q.QWidget()
         form = Q.QFormLayout(self.analysis_body)
@@ -225,6 +338,8 @@ class MainWindow(Q.QMainWindow):
                    'method':['SCF', 'CI'], 'source':['cis', 'tdm', 'unrestricted', 'energies'],
                    'kind':['mayer', 'wiberg', 'mulliken']}
         names = dict.fromkeys(name for options in COMMAND_OPTIONS.values() for name in options)
+        self.advanced = Section('Advanced options', expanded=False)
+        advanced_names = {'nfc', 'nfv', 'noa', 'nva', 'nob', 'nvb', 'mseek'}
         for name in names:
             if name in choices:
                 widget = self.combo(choices[name], 2 if name == 'quality' else 'density' if name == 'job' else None)
@@ -241,10 +356,15 @@ class MainWindow(Q.QMainWindow):
             row = Q.QWidget(); box = Q.QVBoxLayout(row); box.setContentsMargins(0,0,0,0)
             box.addWidget(Q.QLabel(labels[name]))
             box.addWidget(self.path_row(widget) if name in PATH_OPTIONS else widget)
-            form.addRow(row)
+            (self.advanced.form if name in advanced_names else form).addRow(row)
             self.rows[name] = row
+            widget.setToolTip(labels[name]+(' · select a local text matrix file' if name in PATH_OPTIONS else ''))
+        form.addRow(self.advanced)
         scroll.setWidget(self.analysis_body)
         layout.addWidget(scroll)
+        self.analysis_feedback = Q.QLabel()
+        self.analysis_feedback.setWordWrap(True)
+        layout.addWidget(self.analysis_feedback)
         buttons = Q.QHBoxLayout()
         self.run_button, self.cancel_button = Q.QPushButton('Run analysis'), Q.QPushButton('Cancel')
         self.run_button.clicked.connect(self.run_analysis)
@@ -254,12 +374,60 @@ class MainWindow(Q.QMainWindow):
         layout.addLayout(buttons)
         self.controls.addTab(page, 'Analysis')
         self.analysis.currentIndexChanged.connect(self._analysis_changed)
+        self.validation_timer = QtCore.QTimer(self)
+        self.validation_timer.setSingleShot(True)
+        self.validation_timer.setInterval(120)
+        self.validation_timer.timeout.connect(self._validate_analysis)
+        for widget in [self.source, self.output, *self.fields.values()]:
+            signal = (widget.textChanged if isinstance(widget, Q.QLineEdit) else
+                      widget.currentIndexChanged if isinstance(widget, Q.QComboBox) else
+                      widget.toggled if isinstance(widget, Q.QCheckBox) else widget.valueChanged)
+            signal.connect(lambda *_: self.validation_timer.start())
+        self.fields['source'].currentIndexChanged.connect(self._analysis_context)
         self._analysis_changed()
+
+    def _analysis_options(self):
+        return {name: (widget.currentData() if isinstance(widget, Q.QComboBox) else
+                       widget.isChecked() if isinstance(widget, Q.QCheckBox) else
+                       widget.value() if isinstance(widget, Q.QSpinBox) else widget.text())
+                for name in COMMAND_OPTIONS[self.analysis.currentData()] for widget in [self.fields[name]]}
+
+    def _validate_analysis(self):
+        try:
+            validate_inputs(self.analysis.currentData(), self.source.text(), self.output.text(), self._analysis_options())
+            text, ready = 'Ready to calculate. Input files will be preserved.', True
+        except (OSError, ValueError) as exc:
+            text, ready = str(exc), False
+        self.analysis_feedback.setText(text)
+        self.run_button.setEnabled(ready and not self.running)
+        return ready
+
+    def _analysis_context(self):
+        command = self.analysis.currentData()
+        visible = set(COMMAND_OPTIONS[command])
+        if command == 'nto':
+            source = self.fields['source'].currentData()
+            if source != 'cis':
+                visible -= {'x_plus_y', 'x_minus_y'}
+            if source == 'energies':
+                visible.discard('overlap')
+        for name, row in self.rows.items():
+            row.setVisible(name in visible)
+        self.advanced.setVisible(bool(visible.intersection({'nfc','nfv','noa','nva','nob','nvb','mseek'})))
 
     def _analysis_changed(self):
         command = self.analysis.currentData()
-        for name, row in self.rows.items():
-            row.setVisible(name in COMMAND_OPTIONS[command])
+        descriptions = {
+            'grid': 'Create a cube from a wavefunction. FCHK files are converted automatically. Grid spacing is in bohr.',
+            'fchk-to-wfx': 'Convert a Gaussian formatted checkpoint to a wavefunction file.',
+            'no': 'Compute natural orbitals using the AO overlap matrix.',
+            'ndo': 'Compute natural difference orbitals using the AO overlap matrix.',
+            'nto': 'Compute natural transition orbitals. Required files depend on the selected source.',
+            'bond-order': 'Compute an atom-by-atom bond-order matrix using the AO overlap.',
+            'transition': 'Analyze a transition-density matrix and its atomic contributions.',
+            'rwf': 'Extract records from Gaussian RWF dump text. Advanced counts must match the calculation.'}
+        self.analysis_help.setText(descriptions[command])
+        self._analysis_context()
         modes = ['charge-transfer','sctnm','square','rms','absolute','diagonal'] if command == 'transition' else ['ci','rho','unrestricted']
         self.fields['mode'].clear()
         for mode in modes:
@@ -278,6 +446,7 @@ class MainWindow(Q.QMainWindow):
         stem = Path(self.source.text()).stem or 'analysis'
         suffix = '.cub' if command == 'grid' else '.wfx' if command == 'fchk-to-wfx' else '.txt'
         self.output.setText(str(Path.cwd()/'experiments'/(stem+'-'+command+('' if command in DIRECTORY_OUTPUTS else suffix))))
+        self._validate_analysis()
 
     def _menus(self):
         toolbar = self.addToolBar('Files')
@@ -310,7 +479,7 @@ class MainWindow(Q.QMainWindow):
         except (OSError, ValueError) as exc:
             self.show_error(str(exc))
 
-    def load_path(self, path, update_analysis=True):
+    def load_path(self, path, update_analysis=True, preserve_camera=False):
         path = Path(path).expanduser().resolve()
         if not path.is_file():
             raise ValueError(f'Input file does not exist: {path}')
@@ -320,6 +489,11 @@ class MainWindow(Q.QMainWindow):
             self.views.setCurrentWidget(self.table)
             self.statusBar().showMessage(f'{path.name} · {values.shape[0]} × {values.shape[1]}')
             return
+        camera = None
+        old_frame = self.scene.index if self.scene else 0
+        if preserve_camera and self.scene:
+            camera = vtk.vtkCamera()
+            camera.DeepCopy(self.scene.renderers[0].GetActiveCamera())
         if path.suffix.lower() in ('.cub', '.cube'):
             from .cubes import CubeSettings, cube_scene
             settings = CubeSettings(count=self.contours.value(), iso=(self.iso_low.value(),self.iso_high.value()),
@@ -329,7 +503,7 @@ class MainWindow(Q.QMainWindow):
         else:
             from .scene import molecule_scene
             scene = molecule_scene(path, style=self.style.currentData(), bond_mode=self.bonds.currentData(),
-                                   labels=self.labels.isChecked(), charges=self.charges.isChecked())
+                                   labels=self.labels.isChecked(), charges=self.charges.isChecked() and path.suffix.lower() in ('.log','.out'))
         self.play_timer.stop()
         window = self.vtk_widget.GetRenderWindow()
         if self.scene:
@@ -345,6 +519,18 @@ class MainWindow(Q.QMainWindow):
         scene.window = window
         scene.interactor = window.GetInteractor()
         self.scene = scene
+        if camera:
+            if old_frame < scene.count:
+                scene.select(old_frame)
+            for renderer in scene.renderers:
+                renderer.SetActiveCamera(camera)
+                renderer.ResetCameraClippingRange()
+        else:
+            scene.renderers[0].GetActiveCamera().SetParallelProjection(self.parallel.isChecked())
+            scene.fit()
+            scene.renderers[0].GetActiveCamera().Zoom(.85)
+        for renderer in scene.renderers:
+            renderer.SetBackground(*((.95,.96,.98) if self.background.currentData() == 'soft' else (1,1,1)))
         if self.axes.isChecked():
             scene.axes()
         self.current_path = path
@@ -356,16 +542,59 @@ class MainWindow(Q.QMainWindow):
             unrestricted = 'beta mo coefficients' in read_fchk(path)['arrays']
             self.fields['unrestricted'].setChecked(unrestricted)
             self.fields['job'].setCurrentIndex(self.fields['job'].findData('density-total' if unrestricted else 'density'))
-        self.frame.blockSignals(True); self.frame.setRange(1, scene.count); self.frame.setValue(1); self.frame.blockSignals(False)
+        self.frame.blockSignals(True); self.frame.setRange(1, scene.count); self.frame.setValue(scene.index+1); self.frame.blockSignals(False)
         self.frame.setEnabled(scene.count > 1); self.play.setEnabled(scene.count > 1)
-        self.frame_label.setText(f'Frame 1 / {scene.count}')
+        self.frame_label.setText(f'Frame {scene.index+1} / {scene.count}')
+        self._view_context()
         self.views.setCurrentWidget(self.vtk_widget)
         window.Render()
         self.statusBar().showMessage(f'Loaded {path.name}')
 
     def reset_camera(self):
         if self.scene:
-            self.scene.fit(); self.scene.window.Render()
+            self.scene.renderers[0].GetActiveCamera().SetViewUp(0,1,0)
+            self.scene.fit()
+            self.scene.renderers[0].GetActiveCamera().Zoom(.85)
+            self.scene.window.Render()
+
+    def _build_camera_toolbar(self):
+        toolbar = self.addToolBar('Camera')
+        toolbar.setObjectName('cameraToolbar')
+        for label, key, direction, up in [('Fit', 'Ctrl+R', None, None),
+                ('Front', '1', (0,-1,0), (0,0,1)), ('Top', '2', (0,0,1), (0,1,0)),
+                ('Right', '3', (1,0,0), (0,0,1)), ('Isometric', '4', (1,.7,2), (0,1,0))]:
+            action = toolbar.addAction(label)
+            # Numeric shortcuts apply only when the viewport has focus.
+            if key == 'Ctrl+R':
+                action.setShortcut(key)
+            action.triggered.connect(lambda checked=False, direction=direction, up=up: self.camera_preset(direction, up))
+        self.parallel = Q.QCheckBox('Orthographic')
+        self.parallel.toggled.connect(self.set_projection)
+        toolbar.addWidget(self.parallel)
+        view_menu = self.menuBar().addMenu('View')
+        view_menu.addAction(self.job_dock.toggleViewAction())
+        view_menu.addAction(toolbar.toggleViewAction())
+
+    def camera_preset(self, direction=None, up=None):
+        if not self.scene:
+            return
+        if direction is None:
+            self.reset_camera()
+            return
+        camera = self.scene.renderers[0].GetActiveCamera()
+        target = np.array(camera.GetFocalPoint())
+        vector = np.array(direction, dtype=float)
+        camera.SetPosition(*(target+vector/np.linalg.norm(vector)*camera.GetDistance()))
+        camera.SetViewUp(*up)
+        camera.OrthogonalizeViewUp()
+        for renderer in self.scene.renderers:
+            renderer.ResetCameraClippingRange()
+        self.scene.window.Render()
+
+    def set_projection(self, orthographic):
+        if self.scene:
+            self.scene.renderers[0].GetActiveCamera().SetParallelProjection(orthographic)
+            self.scene.window.Render()
 
     def _frame_changed(self, value):
         if self.scene:
@@ -423,12 +652,7 @@ class MainWindow(Q.QMainWindow):
             return
         try:
             command = self.analysis.currentData()
-            options = {}
-            for name in COMMAND_OPTIONS[command]:
-                widget = self.fields[name]
-                options[name] = (widget.currentData() if isinstance(widget,Q.QComboBox) else widget.isChecked()
-                                 if isinstance(widget,Q.QCheckBox) else widget.value() if isinstance(widget,Q.QSpinBox)
-                                 else widget.text())
+            options = self._analysis_options()
             plan = analysis_plan(command, self.source.text(), self.output.text(), options)
             outputs = [Path(stage[stage.index('-o')+1]) for stage in plan]
             existing = [p for p in outputs if p.is_file() or (p.is_dir() and any(p.iterdir()))]
@@ -439,21 +663,31 @@ class MainWindow(Q.QMainWindow):
                 (path if command in DIRECTORY_OUTPUTS else path.parent).mkdir(parents=True, exist_ok=True)
             self.start_plan(plan, outputs)
         except (OSError, ValueError) as exc:
-            self.show_error(str(exc))
+            self._validate_analysis()
+            self.analysis_feedback.setText(str(exc))
 
     def start_plan(self, plan, outputs):
+        if not plan:
+            raise ValueError('No calculation stages were selected')
         self.queue = list(plan)
         self.plan_outputs = list(outputs)
         self.running = True; self.cancelled = False; self.last_analysis_ok = None
         self.started_at = time.perf_counter()
+        self.stage_count, self.stage_number = len(plan), 0
         self.analysis_body.setEnabled(False); self.analysis.setEnabled(False)
         self.run_button.setEnabled(False); self.cancel_button.setEnabled(True)
         self.log.clear()
-        self.views.setCurrentWidget(self.log)
+        self.job_dock.show()
+        self.job_progress.setRange(0, 0)
+        self.job_cancel.setEnabled(True)
         self._next_stage()
+        self.job_clock.start()
 
     def _next_stage(self):
         stage = self.queue.pop(0)
+        self.stage_number += 1
+        self.stage_title = dict((key, label) for label, key in ANALYSES).get(stage[0], stage[0])
+        self._job_feedback()
         self.stage_stdout = ''
         self.log.appendPlainText(f'Running {stage[0]}…')
         self.statusBar().showMessage(f'Running {stage[0]}…')
@@ -491,10 +725,19 @@ class MainWindow(Q.QMainWindow):
 
     def _finish(self, success):
         self.running = False; self.queue.clear(); self.last_analysis_ok = success
+        self.job_clock.stop()
+        self.job_progress.setRange(0, 1)
+        self.job_progress.setValue(int(success))
+        self.job_cancel.setEnabled(False)
         self.analysis_body.setEnabled(True); self.analysis.setEnabled(True)
-        self.run_button.setEnabled(True); self.cancel_button.setEnabled(False)
+        self._validate_analysis()
+        self.cancel_button.setEnabled(False)
         elapsed = time.perf_counter()-self.started_at
-        self.statusBar().showMessage(f'{"Completed" if success else "Cancelled" if self.cancelled else "Analysis failed"} · {elapsed:.2f}s')
+        message = f'{"Completed" if success else "Cancelled" if self.cancelled else "Analysis failed"} · {elapsed:.2f}s'
+        self.statusBar().showMessage(message)
+        self.job_status.setText(message)
+        if not success and not self.cancelled:
+            self.log_toggle.setChecked(True)
         if success:
             self.outputs.clear()
             for path in self.plan_outputs:
@@ -512,6 +755,9 @@ class MainWindow(Q.QMainWindow):
     def cancel_analysis(self):
         if self.running:
             self.cancelled = True; self.queue.clear()
+            self.job_cancel.setEnabled(False)
+            self.cancel_button.setEnabled(False)
+            self.job_status.setText('Cancelling calculation…')
             self.process.terminate()
             QtCore.QTimer.singleShot(2000, lambda: self.process.kill() if self.running and self.cancelled else None)
 
@@ -529,6 +775,10 @@ class MainWindow(Q.QMainWindow):
             self.open_path(Path(urls[0].toLocalFile()))
 
     def closeEvent(self, event):
+        self.settings.setValue('window/geometry', self.saveGeometry())
+        self.settings.setValue('window/splitter', self.splitter.saveState())
+        self.job_clock.stop()
+        self.validation_timer.stop()
         self.play_timer.stop()
         if self.running:
             self.cancelled = True; self.queue.clear()

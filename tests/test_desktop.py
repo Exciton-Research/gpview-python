@@ -24,9 +24,11 @@ class DesktopTests(unittest.TestCase):
 
     def setUp(self):
         from gpview.qt_window import MainWindow
+        from PySide6.QtCore import QSettings
         self.temporary = tempfile.TemporaryDirectory()
         self.directory = Path(self.temporary.name)
-        self.window = MainWindow()
+        self.settings = QSettings(str(self.directory/'settings.ini'), QSettings.Format.IniFormat)
+        self.window = MainWindow(settings=self.settings)
         self.window.show_error = lambda text: self.fail(text)
         self.window.show()
         self.app.processEvents()
@@ -73,6 +75,8 @@ class DesktopTests(unittest.TestCase):
         heartbeat.timeout.connect(lambda: ticks.append(1)); heartbeat.start()
         self.window.run_analysis()
         self.assertTrue(self.window.running)
+        self.assertIs(self.window.views.currentWidget(), self.window.vtk_widget)
+        self.assertTrue(self.window.job_dock.isVisible())
         self.assertTrue(self.wait_analysis(), self.window.log.toPlainText())
         heartbeat.stop()
         self.assertGreater(len(ticks), 2)
@@ -107,6 +111,43 @@ class DesktopTests(unittest.TestCase):
         self.assertTrue(self.window.cancelled)
         self.assertFalse(self.window.queue)
         self.assertTrue(self.window.run_button.isEnabled())
+
+    def test_context_controls_and_apply_preserve_camera_and_frame(self):
+        source = self.directory/'trajectory.xyz'
+        source.write_text('2\nfirst\nH 0 0 0\nH 1 0 0\n2\nsecond\nH 0 0 0\nH 2 0 0\n')
+        self.window.load_path(source)
+        self.assertFalse(self.window.cube_section.isVisible())
+        self.assertTrue(self.window.trajectory_section.isVisible())
+        self.window.frame.setValue(2)
+        camera = self.window.scene.renderers[0].GetActiveCamera()
+        camera.Azimuth(35)
+        camera.Elevation(15)
+        camera.Zoom(1.2)
+        before = (camera.GetPosition(), camera.GetFocalPoint(), camera.GetViewUp(), camera.GetParallelScale())
+        self.window.apply_view_settings()
+        after = self.window.scene.renderers[0].GetActiveCamera()
+        self.assertEqual(before, (after.GetPosition(), after.GetFocalPoint(), after.GetViewUp(), after.GetParallelScale()))
+        self.assertEqual(self.window.scene.index, 1)
+        self.assertEqual(self.window.frame.value(), 2)
+
+    def test_inline_validation_and_camera_presets(self):
+        self.window._validate_analysis()
+        self.assertFalse(self.window.run_button.isEnabled())
+        self.assertIn('input', self.window.analysis_feedback.text().lower())
+        self.window.load_path(DATA/'water/wavefunction.fchk')
+        self.window._validate_analysis()
+        self.assertTrue(self.window.run_button.isEnabled())
+        self.window.analysis.setCurrentIndex(self.window.analysis.findData('bond-order'))
+        self.assertFalse(self.window.run_button.isEnabled())
+        self.assertIn('overlap', self.window.analysis_feedback.text())
+        self.window.fields['overlap'].setText(str(DATA/'water/overlap.txt'))
+        self.window._validate_analysis()
+        self.assertTrue(self.window.run_button.isEnabled())
+        self.window.camera_preset((0,0,1), (0,1,0))
+        camera = self.window.scene.renderers[0].GetActiveCamera()
+        np.testing.assert_allclose(camera.GetDirectionOfProjection(), (0,0,-1), atol=1e-12)
+        self.window.parallel.setChecked(True)
+        self.assertTrue(camera.GetParallelProjection())
 
     def test_spectral_plot_uses_the_shared_python_kernel(self):
         source = self.directory/'energies.txt'

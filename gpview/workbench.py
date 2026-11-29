@@ -31,12 +31,8 @@ def _arguments(command, source, output, options):
     return args
 
 
-def analysis_plan(command, source, output, options=None):
-    """Return Python CLI stages, validating paths before any output is created.
-
-    A grid requested from an FCHK is converted to WFX in a first Python stage.
-    No analysis, file writing, Qt import, or C++ invocation happens here.
-    """
+def validate_inputs(command, source, output, options=None):
+    """Validate inexpensive input requirements without parsing a wavefunction."""
     if command not in COMMAND_OPTIONS:
         raise ValueError(f'Unknown analysis: {command}')
     if not str(source).strip() or not str(output).strip():
@@ -70,6 +66,12 @@ def analysis_plan(command, source, output, options=None):
         raise ValueError('Choose a .cub or .cube output for the grid')
     if command in DIRECTORY_OUTPUTS and output.exists() and not output.is_dir():
         raise ValueError('This analysis needs an output directory')
+    return source, output, options, inputs
+
+
+def analysis_plan(command, source, output, options=None):
+    """Build Python CLI stages without writing files or invoking a calculation."""
+    source, output, options, inputs = validate_inputs(command, source, output, options)
     if command == 'grid' and source.suffix.lower() in ('.fchk', '.fch'):
         converted = output.with_name(output.stem + '.source.wfx')
         if converted in inputs:
