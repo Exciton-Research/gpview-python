@@ -3,7 +3,7 @@
 Use the [platform downloads in the main README](../README.md#download-and-install). The desktop installers include their Python, Qt, VTK and scientific runtimes.
 
 - [`desktop/`](desktop): Windows EXE, separate Apple Silicon and Intel DMGs, Linux AppImage, Debian package and portable archive, plus build manifests and [checksums](desktop/SHA256SUMS).
-- [`source/`](source): Python wheel and source distribution for an existing Python environment. Install the wheel with desktop dependencies using `python -m pip install 'gpview[desktop] @ /absolute/path/to/gpview-0.2.3-py3-none-any.whl'`.
+- [`source/`](source): Python wheel and source distribution for an existing Python environment. Install the wheel with desktop dependencies using `python -m pip install '/absolute/path/to/gpview-0.2.3-py3-none-any.whl[desktop]'`.
 
 Large desktop binaries use Git LFS. The main README's GitHub download links retrieve complete installers; a source checkout without Git LFS contains small pointer files. If using a clone, install Git LFS and run `git lfs pull` in this repository before opening the installers.
 
