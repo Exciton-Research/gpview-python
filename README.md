@@ -4,6 +4,10 @@ GPView computes molecular orbitals, natural orbitals, density grids, bond orders
 
 The application and analysis implementation are Python, using NumPy/SciPy and the Python Qt/VTK bindings. The original C++ application is not a runtime dependency; it is used separately for offline validation and benchmarking.
 
+![GPView Python 0.2.4 Qt desktop with the Atoms inspector, selected water atoms and a 104.50 degree bond angle](docs/ui/atoms.png)
+
+The Qt desktop combines the VTK molecule view with ordered atom selection and geometry measurements. See the [illustrated desktop guide](docs/DESKTOP.md) for analysis, workspace and cube screenshots. Images show the running Linux application; click an image to view it at full size.
+
 ## Download and install
 
 GPView Python **0.2.4** installers include Python, Qt, VTK, NumPy and SciPy. Download the package for your operating system:
@@ -37,6 +41,10 @@ python -m gpview gui orbital.cub
 The desktop uses PySide6 Qt Widgets with an embedded VTK viewport. It opens local H2, water and OH examples, molecular structures and trajectories, wavefunctions, single or paired cubes, and numeric matrices. View controls include atom labels, representations, cube fields, signed isovalues, opacity, wireframe, bounds, orientation axes and frame playback. The Plots menu embeds the existing matrix, DOS, spectrum and optimization plots in Qt.
 
 The updated interface groups controls by the loaded data, keeps calculation progress below the viewport, and retains searchable inputs, results and logs across restarts. The Atoms inspector supports ordered viewport/table selection, distances, angles and signed dihedrals. Camera presets, camera-preserving appearance changes and plot navigation are built in. See the [desktop guide and screenshots](docs/DESKTOP.md).
+
+![GPView Python cube controls and VTK density isosurface with its bounding box and color legend](docs/ui/cube.png)
+
+Water electron-density cube generated locally from the bundled RHF wavefunction. The View sidebar exposes isovalues, opacity and bounds; the completed calculation remains visible below the viewport.
 
 The Analysis tab runs FCHK conversion, NO/NDO/NTO, grid generation, bond orders, transition-density analysis and RWF extraction through the same Python backend as `gpview-analyze`. A grid requested from an FCHK first creates a WFX in a separate Python stage. Calculations run in Python subprocesses so the Qt event loop stays responsive; Cancel stops the active process and pending stages. Existing outputs require confirmation, and selected input files cannot be overwritten. Results appear in the viewport, matrix table, log and output-file list. Unrestricted FCHK inputs are detected when converting for a grid; choose the appropriate alpha, beta, total or spin field for the intended analysis.
 

@@ -2,6 +2,8 @@
 
 The desktop uses native Qt Widgets and an embedded VTK viewport. Its calculations use the same Python analysis routines as the command-line application.
 
+The screenshots below show GPView Python **0.2.4** running on Linux with the bundled water RHF reference. They are application captures, including the Qt controls and VTK view. Click an image for its full resolution; widget appearance may differ on macOS and Windows. See [screenshot inputs and reproduction](ui/README.md). The water reference input is [`gpview/reference_data/water/wavefunction.fchk`](../gpview/reference_data/water/wavefunction.fchk).
+
 ## View and analysis controls
 
 Open a file from the toolbar, drop it onto the window, or load a bundled reference molecule. The **View** sidebar shows molecule appearance controls for molecular structures, cube surface controls for cubes, and trajectory playback only when there is more than one frame. Sections can be collapsed. The window and sidebar size are remembered.
@@ -12,6 +14,8 @@ The **Analysis** sidebar explains the selected calculation and checks required p
 
 ![Contextual analysis controls beside the molecule](ui/analysis.png)
 
+The **Wavefunction grid** job is configured for density. FCHK inputs are converted automatically; the source and output controls are on the left and the molecule remains visible on the right.
+
 ## Calculation feedback and results
 
 A calculation opens the **Calculations** panel beneath the viewport. It shows the current stage, stage count, elapsed time and Cancel. Progress is indeterminate while a calculation is running; no artificial percentage is displayed. **Show log** expands diagnostic output. The molecule remains visible during the calculation, and a successful result is previewed when the job finishes.
@@ -21,6 +25,8 @@ The **Workspace** sidebar keeps recent inputs and previous calculations, includi
 History survives application restarts and is stored locally in Qt's application settings. **Clear history** forgets entries without deleting files; an active job remains recorded. Files moved or deleted outside GPView may need to be opened again from their new location. Reusing an output filename replaces that file after confirmation; history entries reference files rather than preserving copies of their contents.
 
 ![Persistent calculation and output history](ui/workspace.png)
+
+The completed water grid and bond-order jobs appear together in Workspace, with the generated `mayer.txt` result expanded.
 
 ## Atom inspection and measurements
 
@@ -34,9 +40,15 @@ Selections retain their order and measurements update when stepping through a tr
 
 ![Ordered atom selection and a water bond angle](ui/atoms.png)
 
+The selection H2 → O1 → H3 measures an O–H distance of 0.9576 Å and an H–O–H angle of 104.50°. The highlighted atoms correspond to the selected table rows.
+
 ## Cubes and plots
 
 Cube controls include a comparison file, field index, isovalues, opacity, contour count, wireframe and bounding box. The color legend is read from the actual VTK lookup table. The optional comparison cube uses its first field; cameras are linked across the two panes.
+
+![Water density cube in the embedded VTK viewport with isovalue, opacity, bounds and legend controls](ui/cube.png)
+
+This density cube was generated from the water reference with the **Wavefunction grid** job at Fine quality (0.3 bohr spacing). Density is nonnegative, so only the positive isosurface is visible. The bounding box shows the full sampled grid; isovalues are in the cube's scalar units.
 
 Plots are available from the **Plots** menu. The plot toolbar provides pan, zoom, reset and figure export. Broadening controls are shown for DOS and absorption spectra; they are hidden for matrix and optimization plots.
 
