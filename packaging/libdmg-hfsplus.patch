@@ -1,0 +1,53 @@
+--- a/hfs/hfslib.c
++++ b/hfs/hfslib.c
+@@ -262,6 +262,9 @@
+ 
+ 
+ void addAllInFolder(HFSCatalogNodeID folderID, Volume* volume, const char* parentName) {
++	struct stat sourceStat;
++	char linkTarget[4096];
++	ssize_t linkLength;
+ 	CatalogRecordList* list;
+ 	CatalogRecordList* theList;
+ 	char cwd[1024];
+@@ -313,6 +316,14 @@
+ 			list = list->next;
+ 		}
+ 		
++		ASSERT(lstat(ent->d_name, &sourceStat) == 0, "lstat");
++		if(S_ISLNK(sourceStat.st_mode)) {
++			linkLength = readlink(ent->d_name, linkTarget, sizeof(linkTarget) - 1);
++			ASSERT(linkLength >= 0, "readlink");
++			linkTarget[linkLength] = '\0';
++			makeSymlink(fullName, linkTarget, volume);
++			continue;
++		}
+ 		if((tmp = opendir(ent->d_name)) != NULL) {
+ 			closedir(tmp);
+ 			printf("folder: %s\n", fullName); fflush(stdout);
+@@ -337,6 +348,7 @@
+ 			writeToHFSFile(outFile, file, volume);
+ 			file->close(file);
+ 			free(outFile);
++			chmodFile(fullName, sourceStat.st_mode & 0777, volume);
+ 			
+ 			if(strncmp(fullName, "/Applications/", sizeof("/Applications/") - 1) == 0) {
+ 				testBuffer[0] = '\0';
+@@ -414,6 +426,17 @@
+ 			if(outFile != NULL) {
+ 				writeToFile(file, outFile, volume);
+ 				outFile->close(outFile);
++                if(S_ISLNK(file->permissions.fileMode)) {
++                    char target[4096];
++                    FILE* linkFile = fopen(name, "rb");
++                    size_t length = fread(target, 1, sizeof(target) - 1, linkFile);
++                    fclose(linkFile);
++                    target[length] = '\0';
++                    ASSERT(unlink(name) == 0, "unlink");
++                    ASSERT(symlink(target, name) == 0, "symlink");
++                } else {
++                    chmod(name, file->permissions.fileMode & 0777);
++                }
+ 			} else {
+ 				printf("WARNING: cannot fopen %s\n", name);
+ 			}

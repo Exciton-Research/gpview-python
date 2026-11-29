@@ -8,6 +8,8 @@ This package is the shared calculation backend for the sibling `gpview-agent` te
 
 ## Qt desktop
 
+Standalone Linux, Windows and Mac packaging is described in [the local desktop packaging guide](packaging/README.md). The packages bundle Python, Qt, VTK and the analysis dependencies. Generated installers are written to `dist/desktop/`; their manifests and verification reports distinguish native execution, Wine checks and Mac image-structure checks.
+
 ```sh
 python -m pip install ".[desktop]"
 gpview-gui
