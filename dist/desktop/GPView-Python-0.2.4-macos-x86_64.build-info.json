@@ -34,5 +34,8 @@
   "vtk": "9.7.2",
   "runtime_verification": "requires macOS host",
   "signing": "unsigned development build",
-  "minimum_macos": "14.0"
+  "minimum_macos": "14.0",
+  "structure_verification": "passed: UDIF/HFS+, file hashes, modes, links, architecture and minimum OS",
+  "native_runtime_tested": false,
+  "verification_report": "https://github.com/Exciton-Research/gpview-python/blob/main/packaging/validation/2026-11-29-ui-0.2.4/macos-x86_64.json"
 }

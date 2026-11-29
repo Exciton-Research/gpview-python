@@ -30,7 +30,7 @@
   },
   "qt": "6.12.0",
   "vtk": "9.7.2",
-  "runtime_verification": "not yet run",
+  "runtime_verification": "passed under Wine: 47 checks and installed UI/worker/uninstall; native Windows untested",
   "signing": "unsigned development build",
   "omitted_development_assets": [
     "PySide6/include",
@@ -47,5 +47,7 @@
     "dependency test directories",
     "__pycache__",
     "*.pyc"
-  ]
+  ],
+  "native_runtime_tested": false,
+  "verification_report": "https://github.com/Exciton-Research/gpview-python/blob/main/packaging/validation/2026-11-29-ui-0.2.4/windows-installer-wine.json"
 }

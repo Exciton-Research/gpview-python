@@ -30,7 +30,9 @@
   },
   "qt": "6.12.0",
   "vtk": "9.7.2",
-  "runtime_verification": "not yet run",
+  "runtime_verification": "passed: 55 checks, actual AppImage and relocated Debian-payload desktop launches",
   "signing": "unsigned development build",
-  "minimum_glibc": "2.39"
+  "minimum_glibc": "2.39",
+  "native_runtime_tested": true,
+  "verification_report": "https://github.com/Exciton-Research/gpview-python/blob/main/packaging/validation/2026-11-29-ui-0.2.4/linux-runtime.json"
 }
