@@ -4,11 +4,28 @@ GPView computes molecular orbitals, natural orbitals, density grids, bond orders
 
 The application and analysis implementation are Python, using NumPy/SciPy and the Python Qt/VTK bindings. The original C++ application is not a runtime dependency; it is used separately for offline validation and benchmarking.
 
+## Download and install
+
+GPView Python **0.2.3** installers include Python, Qt, VTK, NumPy and SciPy. Download the package for your operating system:
+
+| System | Download | Requirement |
+| --- | --- | --- |
+| Windows x86_64 | [EXE installer](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.3-windows-x86_64-setup.exe) | Windows 10 1809 or newer |
+| Apple Silicon Mac | [Unsigned DMG](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.3-macos-arm64-unsigned.dmg) | macOS 14 or newer |
+| Intel Mac | [Unsigned DMG](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.3-macos-x86_64-unsigned.dmg) | macOS 14 or newer |
+| Linux x86_64 | [AppImage](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.3-linux-x86_64.AppImage), [Debian package](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.3-linux-x86_64.deb), [portable archive](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.3-linux-x86_64.tar.gz) | glibc 2.39+, desktop OpenGL drivers |
+
+Run the Windows installer and open its GPView Python shortcut. On Mac, drag the application from the DMG to Applications. On Linux, make the AppImage executable (`chmod +x GPView-Python-0.2.3-linux-x86_64.AppImage`) and open it, or install the Debian package with your package manager.
+
+These are unsigned development builds. Mac images passed structural checks but have not been run on a native Mac and are not notarized. Windows runtime and installer checks passed under Wine; native Windows execution remains untested. Linux runtime, AppImage and relocated Debian-payload rendering checks passed. See [verification results](packaging/validation/2026-11-29/README.md) and [SHA-256 checksums](dist/desktop/SHA256SUMS).
+
+Installers are stored in [`dist/desktop`](dist/desktop) with Git LFS; the download links above retrieve the binary files. Source clones need Git LFS to materialize them. The [Python wheel and source distribution](dist/source) are also committed for users installing into their own Python environment; desktop dependencies are installed with `python -m pip install 'gpview[desktop] @ /path/to/gpview-0.2.3-py3-none-any.whl'`.
+
 This package is the shared calculation backend for the sibling `gpview-agent` terminal application. Both require Python 3.10 or newer. The agent depends on GPView 0.2.x and uses its conversion, linear algebra, grid, RWF, density-matrix, cube-reading and spectral routines directly. Install both from this directory with `python -m pip install -e . -e ../gpview-agent`. The agent's browser views do not require the optional VTK/Matplotlib dependencies. `gpview` starts the agent, `gpview-analyze` runs this package's calculation CLI, and `gpview-view` opens its desktop views.
 
 ## Qt desktop
 
-Standalone Linux, Windows and Mac packaging is described in [the local desktop packaging guide](packaging/README.md). The packages bundle Python, Qt, VTK and the analysis dependencies. Generated installers are written to `dist/desktop/`; their manifests and verification reports distinguish native execution, Wine checks and Mac image-structure checks.
+To build the standalone packages locally, use [the desktop packaging guide](packaging/README.md). Installation into an existing Python environment is also supported:
 
 ```sh
 python -m pip install ".[desktop]"

@@ -20,7 +20,7 @@ Use Python 3.12 or newer for the packaging tools. Build the GPView wheel first. 
 
 Every payload includes `build-info.json` with its application revision, target, Python/Qt/VTK versions and input hashes. Wheel copyright/license files and the Python license are retained. Linux native-library notices and a hash inventory are collected separately. Optional Mac Qt SQL drivers are omitted because GPView does not use databases and those drivers require external vendor libraries.
 
-Outputs are written to `dist/desktop/`, with build manifests and `SHA256SUMS`. These large generated binaries are ignored by Git. Source archives include the packaging tools, assets and input locks.
+Outputs are written to `dist/desktop/`, with build manifests and `SHA256SUMS`. The published 0.2.3 installers are committed using Git LFS, with direct downloads in the repository README. Other generated build outputs remain ignored. Source archives include the packaging tools, assets and input locks.
 
 ```sh
 python -m pip install build

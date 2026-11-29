@@ -1,5 +1,15 @@
 __pycache__/
 *.egg-info/
 build/
-dist/
+/dist/*
+!/dist/README.md
+!/dist/desktop/
+/dist/desktop/*
+!/dist/desktop/GPView-Python-0.2.3-*
+!/dist/desktop/SHA256SUMS
+!/dist/source/
+/dist/source/*
+!/dist/source/gpview-0.2.3-py3-none-any.whl
+!/dist/source/gpview-0.2.3.tar.gz
+!/dist/source/SHA256SUMS
 .venv/

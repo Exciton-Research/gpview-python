@@ -19,4 +19,4 @@ The installed Windows grid job produced an electron-density integral of 10.00076
 
 The Linux runtime report includes five independent PySCF reference checks. More detailed numerical differences, benchmarks and limitations are recorded in [the numerical benchmark report](../../../benchmarks/2026-11-28/README.md). Timing comparisons were not rerun on a native Mac or native Windows host.
 
-Generated packages remain in `dist/desktop/` outside Git. `SHA256SUMS` identifies the delivered files. Machine-readable reports in this directory distinguish executed runtime checks from image-structure checks.
+The published installers are committed in `dist/desktop/` using Git LFS, with direct download links in the repository README. `SHA256SUMS` identifies the binary files retrieved from LFS. Machine-readable reports in this directory distinguish executed runtime checks from image-structure checks.
