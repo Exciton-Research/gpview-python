@@ -13,8 +13,9 @@ class RuntimeTests(unittest.TestCase):
         stage = ['grid', 'input with spaces.wfx', '-o', 'density.cub']
         with patch.object(sys, 'frozen', False, create=True):
             self.assertEqual(analysis_command(stage), [sys.executable, '-m', 'gpview', 'analyze', *stage])
-        with patch.object(sys, 'frozen', True, create=True), patch.object(sys, 'executable', '/app/GPView'):
-            self.assertEqual(analysis_command(stage), ['/app/GPView', '--analysis-worker', *stage])
+        executable = str(Path.cwd()/'GPView')
+        with patch.object(sys, 'frozen', True, create=True), patch.object(sys, 'executable', executable):
+            self.assertEqual(analysis_command(stage), [executable, '--analysis-worker', *stage])
 
     def test_windows_console_worker(self):
         with TemporaryDirectory() as directory:
