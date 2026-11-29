@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "environment": "Wine 10 on Linux",
+  "native_windows_tested": false,
+  "silent_install": true,
+  "installed_pythonw_gui_worker": true,
+  "uninstall": true,
+  "uninstaller_self_removed": true,
+  "user_added_files_preserved": true,
+  "desktop_shortcut_removed": true,
+  "start_menu_shortcut_removed": true,
+  "uninstall_registration_removed": true,
+  "registry_check": "Python winreg API; Wine reg.exe exit status was inconclusive"
+}

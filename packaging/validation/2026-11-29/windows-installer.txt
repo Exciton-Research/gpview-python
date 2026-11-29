@@ -1,0 +1,1 @@
+Silent install and normal uninstall passed; user files preserved; registry and shortcuts removed

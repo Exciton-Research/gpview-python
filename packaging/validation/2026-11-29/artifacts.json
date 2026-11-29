@@ -1,0 +1,32 @@
+[
+  {
+    "file": "GPView-Python-0.2.3-linux-x86_64.AppImage",
+    "bytes": 370625016,
+    "sha256": "e73e11a7223eb980c9349357f99d11afa563fb28718089331acd430b96478ea2"
+  },
+  {
+    "file": "GPView-Python-0.2.3-linux-x86_64.deb",
+    "bytes": 355402212,
+    "sha256": "6bdba2d9d4657060c34fbb2dd51d0f77d1c21c67f70d380b2841993d50495649"
+  },
+  {
+    "file": "GPView-Python-0.2.3-linux-x86_64.tar.gz",
+    "bytes": 415770176,
+    "sha256": "908e276ec70314ad8621a971654c54834b6d1155d0372deaec8f34bb421257c6"
+  },
+  {
+    "file": "GPView-Python-0.2.3-macos-arm64-unsigned.dmg",
+    "bytes": 331128637,
+    "sha256": "e2e2aff7740e56584c2173cbf01d4f9b5054ce81dd6076b6747e03f50ab5ab09"
+  },
+  {
+    "file": "GPView-Python-0.2.3-macos-x86_64-unsigned.dmg",
+    "bytes": 348056463,
+    "sha256": "1b367f4d16882e044d68bffea721094d9fc1a35e96f2fca23db45312752e8ada"
+  },
+  {
+    "file": "GPView-Python-0.2.3-windows-x86_64-setup.exe",
+    "bytes": 272513244,
+    "sha256": "fce246eb4a724377a4ab2f28c2049abdb32f5f313db248948907659235e4692a"
+  }
+]

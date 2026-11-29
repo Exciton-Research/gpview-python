@@ -1,0 +1,2 @@
+Qt/VTK desktop render passed: /home/tshi/legacy-GPView/gpview-python/build/deb-smoke/desktop.png
+

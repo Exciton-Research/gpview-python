@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "tests": 38,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "platform": "win32",
+  "python": "3.14.10 (main, Nov 24 2026, 17:00:35) [MSC v.1944 64 bit (AMD64)]",
+  "prefix": "Z:\\home\\tshi\\legacy-GPView\\gpview-python\\build\\standalone\\windows-x86_64\\release-payload\\python",
+  "gpview_import": "Z:\\home\\tshi\\legacy-GPView\\gpview-python\\build\\standalone\\windows-x86_64\\release-payload\\python\\Lib\\site-packages\\gpview\\__init__.py",
+  "desktop_tested": true,
+  "cpp_reference_tested": false,
+  "versions": {
+    "gpview": "0.2.3",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "PySide6-Essentials": "6.12.0",
+    "vtk": "9.7.2",
+    "matplotlib": "3.11.2"
+  },
+  "error_details": [],
+  "environment": "Wine 10 on Linux, private test prefix",
+  "native_windows_tested": false,
+  "test_environment_notes": "Native Microsoft UCRT and ICU; unprofiled virtual display; see README"
+}

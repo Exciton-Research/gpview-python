@@ -12,6 +12,8 @@ The recorded Linux build requires glibc 2.39 or newer, standard desktop graphics
 
 All packages are development builds without publisher signing or notarization. Image structure checks on Linux do not establish successful macOS launch or rendering. Windows checks performed through Wine are identified separately from native Windows tests.
 
+See the [recorded 0.2.3 package checks](validation/2026-11-29/README.md) for executed tests, screenshots, artifact hashes and platform limitations.
+
 ## Build inputs and provenance
 
 Use Python 3.12 or newer for the packaging tools. Build the GPView wheel first. `python-lock.json` pins the portable CPython source URLs and SHA-256 values. `wheel-lock.json` pins all platform dependency wheels; normal builds use pip's `--require-hashes`. The Mac requirement list selects its compatible binding/runtime versions. The source-built application wheel receives its own hash for each build.
