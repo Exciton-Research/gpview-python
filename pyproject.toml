@@ -20,6 +20,7 @@ gpview-gui = "gpview.desktop:main"
 
 [tool.setuptools.packages.find]
 include = ["gpview*"]
+namespaces = false
 
 [tool.setuptools.package-data]
 gpview = ["reference_data/manifest.json", "reference_data/*/*.json", "reference_data/*/*.fchk", "reference_data/*/*.txt"]
