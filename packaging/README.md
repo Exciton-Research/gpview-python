@@ -51,7 +51,9 @@ python tools/package_desktop.py --target windows-x86_64 \
   --makensis /path/to/makensis --nsis-dir /path/to/nsis
 ```
 
-NSIS uses anonymous `/tmp` files on Linux even when `TMPDIR` is set. On constrained hosts, `--nsis-proot /path/to/proot` redirects those files into the workspace; ordinary hosts with enough temporary space do not need it. Duplicate-block scanning is disabled for the large Python/Qt tree. Compiler temporary-file redirection affects the build tool only.
+NSIS uses anonymous `/tmp` files on Linux even when `TMPDIR` is set. On constrained hosts, `--nsis-proot /path/to/proot` redirects those files into the workspace; ordinary hosts with enough temporary space do not need it. The installer uses zlib compression and disables duplicate-block scanning for the large Python/Qt tree. Compiler temporary-file redirection affects the build tool only.
+
+The builder snapshots its NSIS recipe and prepares a separate Windows release payload. It omits dependency test suites, bytecode caches, pip and unused Qt SDK/QML/SQL assets while retaining runtime libraries, reference data and license files. The generated uninstaller deletes owned files individually and removes empty directories; user-added files are preserved.
 
 Run `GPView-Python-0.2.3-windows-x86_64-setup.exe`, then use the GPView Python shortcut. Installation is per user under Local AppData and does not require administrator privileges. The shortcut starts the private `pythonw.exe`; calculation workers use the adjacent console `python.exe` so their output can be captured by Qt. `GPView.cmd` supports console use with `--analysis-worker` or `--version`.
 

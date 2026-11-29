@@ -6,7 +6,7 @@ OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\GPView-Python"
 InstallDirRegKey HKCU "Software\GPView-Python" "InstallDir"
 RequestExecutionLevel user
-SetCompressor lzma
+SetCompressor zlib
 SetDatablockOptimize off
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
@@ -37,8 +37,9 @@ Section "GPView desktop"
 SectionEnd
 Section "Uninstall"
   Delete "$DESKTOP\GPView Python.lnk"
-  RMDir /r "$SMPROGRAMS\GPView Python"
+  Delete "$SMPROGRAMS\GPView Python\GPView.lnk"
+  RMDir "$SMPROGRAMS\GPView Python"
   DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GPView-Python"
   DeleteRegKey HKCU "Software\GPView-Python"
-  RMDir /r "$INSTDIR"
+  !include "${UNINSTALL_FILES}"
 SectionEnd

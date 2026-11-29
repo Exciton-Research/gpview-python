@@ -298,13 +298,22 @@ def package_windows(args, payload, version, manifest):
     if not args.makensis:
         raise RuntimeError('Supply --makensis to build the Windows installer')
     stem = f'GPView-Python-{version}-windows-x86_64'
+    from prepare_windows_payload import prepare
+    work = args.work/'windows-x86_64'
+    uninstall_script = work/'uninstall-files.nsh'
+    payload = prepare(payload, work/'release-payload', uninstall_script)
+    # Keep the input recipe unchanged while a long-running compiler reads it.
+    recipe = work/'windows.nsi'
+    shutil.copy2(PACKAGING/'windows.nsi', recipe)
+    manifest.update(json.loads((payload/'build-info.json').read_text()))
     env = os.environ.copy()
     env.update(TEMP=str(args.work/'tmp'), TMP=str(args.work/'tmp'))
     if args.nsis_dir:
         env['NSISDIR'] = str(args.nsis_dir)
     compiler = [args.makensis, '-V2', f'-DVERSION={version}', f'-DPAYLOAD={payload}',
+        f'-DUNINSTALL_FILES={uninstall_script}',
         f'-DOUTPUT={args.output/(stem+"-setup.exe")}', f'-DICON={PACKAGING/"icons/gpview.ico"}',
-        PACKAGING/'windows.nsi']
+        recipe]
     if args.nsis_proot:
         env['PROOT_NO_SECCOMP'] = '1'
         compiler = [args.nsis_proot, '-b', str(args.work/'tmp')+':/tmp', *compiler]
