@@ -14,6 +14,9 @@ from .runtime import analysis_command
 from .qt_widgets import Section, CompactDoubleSpinBox
 from .qt_workspace import Workspace
 from .qt_inspector import AtomInspector
+from .qt_exports import ExportMixin
+from .qt_dynamics import DynamicsMixin
+from .qt_menus import WorkflowMenus
 
 ANALYSES = [('FCHK → WFX', 'fchk-to-wfx'), ('Wavefunction grid', 'grid'),
             ('Natural orbitals (NO)', 'no'), ('Natural difference orbitals (NDO)', 'ndo'),
@@ -47,7 +50,7 @@ class ArrayModel(QtCore.QAbstractTableModel):
         return str(section+1) if role == QtCore.Qt.ItemDataRole.DisplayRole else None
 
 
-class MainWindow(Q.QMainWindow):
+class MainWindow(ExportMixin, DynamicsMixin, WorkflowMenus, Q.QMainWindow):
     analysis_finished = QtCore.Signal(bool)
 
     def __init__(self, settings=None):
@@ -140,6 +143,7 @@ class MainWindow(Q.QMainWindow):
         self.atoms = AtomInspector()
         self.atoms.selection_changed.connect(self._selection_changed)
         self.controls.addTab(self.atoms, 'Atoms')
+        self.build_dynamics()
         self.current_job = None
         self._menus()
         self._build_camera_toolbar()
@@ -535,18 +539,18 @@ class MainWindow(Q.QMainWindow):
         self.workspace.changed.connect(self._recent_files)
         self._recent_files()
         plot_menu = self.menuBar().addMenu('Plots')
+        self.plot_actions = {}
         for label, kind in [('Matrix contours','matrix'), ('Density of states','dos'),
                             ('Absorption spectrum','spectrum'), ('Optimization energy','optimization')]:
             action = plot_menu.addAction(label)
+            self.plot_actions[kind] = action
             action.triggered.connect(lambda checked=False, kind=kind: self.choose_plot(kind))
-        self.plot_sigma = self.decimal(.01, .000001, 100)
-        self.plot_kernel = self.combo(['gaussian', 'lorentzian'])
-        self.plot_controls = Q.QWidget()
-        row = Q.QHBoxLayout(self.plot_controls); row.addWidget(Q.QLabel('Broadening width'))
-        row.addWidget(self.plot_sigma); row.addWidget(self.plot_kernel)
-        redraw = Q.QPushButton('Replot'); redraw.clicked.connect(self.redraw_plot)
-        row.addWidget(redraw); self.plot_layout.addWidget(self.plot_controls)
+        from .qt_plots import PlotControls
+        self.plot_controls = PlotControls(self)
+        self.plot_sigma, self.plot_kernel = self.plot_controls.fields['sigma'], self.plot_controls.fields['kind']
+        self.plot_layout.addWidget(self.plot_controls)
         self.plot_controls.hide()
+        self.workflow_menus(file_menu, open_action, save, quit_action)
 
     def _recent_files(self):
         self.recent_menu.clear()
@@ -633,6 +637,8 @@ class MainWindow(Q.QMainWindow):
         if self.axes.isChecked():
             scene.axes()
         self.current_path = path
+        if not preserve_camera and self.dynamics_geometry and path != self.dynamics_geometry:
+            self.clear_dynamics()
         self.path.setText(str(path))
         if update_analysis:
             self.source.setText(str(path))
@@ -727,6 +733,7 @@ class MainWindow(Q.QMainWindow):
             self.scene.select(value-1); self.scene.window.Render()
             self.frame_label.setText(f'Frame {value} / {self.scene.count}')
             self.atoms.set_frame(self.scene.atom_frame(self.selection_panel), self.atoms.selected)
+            self.sync_dynamics(value)
 
     def _cube_legend(self):
         surfaces = getattr(self.scene, 'surface_actors', [])
@@ -872,13 +879,13 @@ class MainWindow(Q.QMainWindow):
             from matplotlib import pyplot as plt
             from . import plots
             kind, path = self.plot_request
+            options = self.plot_controls.options(kind)
             if kind == 'matrix':
-                figure = plots.matrix_plot(path)
+                figure = plots.matrix_plot(path, **options)
             elif kind == 'optimization':
                 figure = plots.optimization_plot(path)
             else:
-                figure = plots.spectrum_plot(path, spectrum=kind == 'spectrum', sigma=self.plot_sigma.value(),
-                                             kind=self.plot_kernel.currentData())
+                figure = plots.spectrum_plot(path, spectrum=kind == 'spectrum', **options)
             if self.plot_canvas:
                 self.plot_layout.removeWidget(self.plot_toolbar)
                 self.plot_toolbar.deleteLater()
@@ -888,7 +895,6 @@ class MainWindow(Q.QMainWindow):
             self.plot_canvas = FigureCanvasQTAgg(figure)
             self.plot_toolbar = NavigationToolbar2QT(self.plot_canvas, self.plot_area)
             self.plot_empty.hide()
-            self.plot_controls.setVisible(kind in ('dos', 'spectrum'))
             self.plot_layout.addWidget(self.plot_toolbar)
             self.plot_layout.addWidget(self.plot_canvas)
             self.plot_canvas.draw()
@@ -915,7 +921,7 @@ class MainWindow(Q.QMainWindow):
             self._validate_analysis()
             self.analysis_feedback.setText(str(exc))
 
-    def start_plan(self, plan, outputs):
+    def start_plan(self, plan, outputs, label=None, source=None):
         if self.running:
             raise ValueError('Wait for the current calculation or cancel it first')
         if not plan:
@@ -926,7 +932,7 @@ class MainWindow(Q.QMainWindow):
         self.started_at = time.perf_counter()
         self.stage_count, self.stage_number = len(plan), 0
         self.current_job = self.workspace.begin_job(
-            self.analysis.currentText(), self.source.text(), outputs)
+            label or self.analysis.currentText(), source or self.source.text(), outputs)
         self.analysis_body.setEnabled(False); self.analysis.setEnabled(False)
         self.run_button.setEnabled(False); self.cancel_button.setEnabled(True)
         self.log.clear()
@@ -940,11 +946,18 @@ class MainWindow(Q.QMainWindow):
         stage = self.queue.pop(0)
         self.stage_number += 1
         self.stage_title = dict((key, label) for label, key in ANALYSES).get(stage[0], stage[0])
+        if stage[0] == 'desktop-task':
+            self.stage_title = self.current_job['label']
         self._job_feedback()
         self.stage_stdout = ''
-        self.log.appendPlainText(f'Running {stage[0]}…')
-        self.statusBar().showMessage(f'Running {stage[0]}…')
-        command = analysis_command(stage)
+        title = self.stage_title if stage[0] == 'desktop-task' else stage[0]
+        self.log.appendPlainText(f'Running {title}…')
+        self.statusBar().showMessage(f'Running {title}…')
+        if stage[0] == 'desktop-task':
+            from .runtime import task_command
+            command = task_command(stage[1])
+        else:
+            command = analysis_command(stage)
         self.process.setProgram(command[0])
         self.process.setArguments(command[1:])
         self.process.start()
@@ -1009,6 +1022,7 @@ class MainWindow(Q.QMainWindow):
             self.workspace.finish_job(self.current_job, 'Completed' if success else 'Cancelled' if self.cancelled else 'Failed',
                                       elapsed, output_files, self.log.toPlainText())
             self.current_job = None
+        self.task_directory = None
         self.analysis_finished.emit(success)
 
     def cancel_analysis(self):
@@ -1039,6 +1053,7 @@ class MainWindow(Q.QMainWindow):
         self.job_clock.stop()
         self.validation_timer.stop()
         self.play_timer.stop()
+        self.clear_dynamics()
         if self.running:
             self.cancelled = True; self.queue.clear()
             self.process.kill(); self.process.waitForFinished(3000)

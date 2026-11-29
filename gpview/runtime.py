@@ -18,6 +18,9 @@ def analysis_command(arguments):
 
 def main(arguments=None):
     arguments = list(sys.argv[1:] if arguments is None else arguments)
+    if arguments and arguments[0] == '--task-worker':
+        from .tasks import main as task
+        return task(arguments[1:])
     if arguments and arguments[0] == '--analysis-worker':
         from .analysis import main as analyze
         analyze(arguments[1:])
@@ -28,3 +31,10 @@ def main(arguments=None):
         return 0
     from .desktop import main as desktop
     return desktop(arguments)
+
+
+def task_command(request):
+    command = analysis_command([])
+    if '--analysis-worker' in command:
+        return [*command[:-1], '--task-worker', str(request)]
+    return [command[0], '-m', 'gpview.tasks', str(request)]

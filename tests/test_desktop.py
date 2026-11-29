@@ -279,3 +279,99 @@ class DesktopTests(unittest.TestCase):
         curve = self.window.plot_canvas.figure.axes[0].lines[0]
         np.testing.assert_allclose(curve.get_xdata(), expected_x)
         np.testing.assert_allclose(curve.get_ydata(), expected_y)
+
+    def test_cpp_menu_entry_points_select_real_workflows(self):
+        paths = ['File/Open a File', 'File/Save Single Screenshot', 'File/Exit',
+                 'Graphics/Visualize a Single Cube', 'Graphics/Visualize a Pair of Cubes',
+                 'Graphics/Plot DOS and Spectrum', 'Graphics/Matrix Contours and Color Maps',
+                 'Graphics/View NonAdiabaticESMD', 'Graphics/Images to Movie',
+                 'Analysis/Extract G09 rwf dumped files', 'Analysis/Density Matrix Analysis/1TDM Analysis',
+                 'Analysis/Density Matrix Analysis/DM Analysis', 'Analysis/Interface G09 fchk file',
+                 'Analysis/Interface G09 wfx file', 'Analysis/Cube Analysis/Single Cube', 'Analysis/Cube Analysis/Two Cubes']
+        self.assertEqual(set(self.window.workflow_actions), set(paths))
+        self.window.workflow_actions['Analysis/Cube Analysis/Two Cubes'].trigger()
+        self.assertEqual(self.window.analysis.currentData(), 'cube')
+        self.assertEqual(self.window.fields['operation'].currentData(), 'subtract')
+        self.assertTrue(self.window.rows['other'].isVisible())
+        self.window.workflow_actions['Analysis/Density Matrix Analysis/DM Analysis'].trigger()
+        self.assertEqual(self.window.analysis.currentData(), 'bond-order')
+
+    def test_geometry_export_and_ordered_images_movie_use_background_workers(self):
+        from PIL import Image
+        from imageio_ffmpeg import read_frames
+        from gpview.qt_exports import ExportDialog
+        source = self.directory/'trajectory.xyz'
+        source.write_text('2\none\nH 0 0 0\nH 1 0 0\n2\ntwo\nH 0 0 0\nH 2 0 0\n')
+        output = self.directory/'geometry.xyz'
+        self.window.start_export({'kind':'xyz','path':str(source),'output':str(output)})
+        self.assertTrue(self.wait_analysis(),self.window.log.toPlainText())
+        from gpview.structures import read_frames as geometry_frames
+        self.assertEqual(len(geometry_frames(output)),2)
+        inputs = []
+        for index, color in enumerate(('red','blue')):
+            path=self.directory/f'frame-{index}.png'; Image.new('RGB',(64,48),color).save(path); inputs.append(str(path))
+        dialog=ExportDialog(self.window,'images-movie')
+        dialog.inputs.addItems(inputs)
+        dialog.inputs.setCurrentRow(1); dialog.move_image(-1)
+        output=self.directory/'ordered.mp4'; dialog.output.setText(str(output)); dialog.fps.setValue(10)
+        request=dialog.request()
+        self.assertEqual(request['paths'], list(reversed(inputs)))
+        self.window.start_export(request)
+        self.assertTrue(self.wait_analysis(),self.window.log.toPlainText())
+        reader=read_frames(str(output))
+        try:
+            metadata=next(reader); pixels=np.frombuffer(next(reader),dtype=np.uint8).reshape(48,64,3).mean(axis=(0,1))
+            self.assertAlmostEqual(metadata['fps'],10)
+            self.assertGreater(pixels[2],pixels[0]+150)
+        finally:
+            reader.close(); dialog.close()
+        self.assertEqual(self.window.workspace.jobs[0]['status'],'Completed')
+
+    def test_trajectory_frame_export_and_cancel_leave_view_responsive(self):
+        from PySide6.QtCore import QTimer
+        source=self.directory/'frames.xyz'
+        source.write_text('2\none\nH 0 0 0\nH 1 0 0\n2\ntwo\nH 0 0 0\nH 2 0 0\n')
+        self.window.load_path(source)
+        output=self.directory/'frames'
+        request={'kind':'trajectory-frames','path':str(source),'output':str(output),**self.window.export_view()}
+        request['view']['size']=[120,100]
+        self.window.start_export(request)
+        self.assertTrue(self.wait_analysis(),self.window.log.toPlainText())
+        self.assertEqual(len(list(output.glob('frame-*.png'))),2)
+        self.assertEqual(self.window.scene.count,2)
+        movie=self.directory/'cancelled.mp4'
+        self.window.start_export({'kind':'trajectory-movie','path':str(source),'output':str(movie),**self.window.export_view()})
+        QTimer.singleShot(10,self.window.cancel_analysis)
+        self.assertFalse(self.wait_analysis())
+        self.assertTrue(self.window.cancelled)
+        self.assertFalse(movie.exists())
+
+    def test_dynamics_geometry_charts_and_controls_follow_the_same_frame(self):
+        (self.directory/'gpv_geom_ang.xyz').write_text('2\none\nH 0 0 0\nH 1 0 0\n2\ntwo\nH 0 0 0\nH 2 0 0\n')
+        (self.directory/'gpv_popu.txt').write_text('0 1 0\n1 0.8 0.2\n')
+        self.window.load_dynamics(self.directory,dt=.5,pair=(1,2))
+        self.assertEqual(self.window.scene.count,2)
+        self.window.dynamics_controls.frame.setValue(2)
+        self.assertEqual(self.window.scene.index,1)
+        self.assertEqual(self.window.dynamics_data.index,1)
+        self.assertIn('0.5 fs',self.window.dynamics_controls.time.text())
+        for marker in self.window.dynamics_data.markers:
+            np.testing.assert_allclose(marker.get_xdata(),[.5,.5])
+        previous=self.window.dynamics_data
+        with self.assertRaises(ValueError):
+            self.window.load_dynamics(self.directory/'missing')
+        self.assertIs(self.window.dynamics_data,previous)
+        self.window.load_path(DATA/'water/wavefunction.fchk')
+        self.assertIsNone(self.window.dynamics_data)
+
+    def test_matrix_plot_controls_reach_map_and_axis_labels(self):
+        source=self.directory/'matrix.txt';np.savetxt(source,[[1,2,3],[4,5,6]])
+        self.window.plot_request='matrix',source
+        fields=self.window.plot_controls.fields
+        fields['mode'].setCurrentIndex(fields['mode'].findData('map'))
+        fields['xlabel'].setText('Acceptor'); fields['ylabel'].setText('Donor')
+        self.window.redraw_plot()
+        axes=self.window.plot_canvas.figure.axes[0]
+        self.assertEqual(len(axes.images),1)
+        self.assertEqual(axes.get_xlabel(),'Acceptor')
+        self.assertEqual(axes.get_ylabel(),'Donor')

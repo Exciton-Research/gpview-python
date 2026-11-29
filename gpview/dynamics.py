@@ -93,7 +93,7 @@ def series_plot(path, kind, *, dt=1, channel=0, pair=(1, 2), legend=True):
 
 class Dynamics:
     def __init__(self, directory, *, geometry=None, paths=None, dt=1, pair=(1, 2),
-                 nact=0, state=0, legend=True, size=(1200, 760)):
+                 nact=0, state=0, legend=True, size=(1200, 760), molecule=True):
         directory = Path(directory)
         self.frames = read_frames(geometry or directory / "gpv_geom_ang.xyz")
         self.count = len(self.frames)
@@ -112,22 +112,26 @@ class Dynamics:
             series["bond"] = bond_series(self.frames, pair)
         if not np.isfinite(dt) or dt <= 0:
             raise ValueError("time step must be positive and finite")
-        panels = len(series)+1
+        panels = len(series)+int(molecule)
+        if not panels:
+            raise ValueError('No dynamics tables or bond trace are available')
         cols = min(3, panels)
         rows = ceil(panels/cols)
         self.fig = plt.figure(figsize=(size[0]/100, size[1]/100), dpi=100, layout="constrained")
-        self.ax = self.fig.add_subplot(rows, cols, 1, projection="3d")
-        self.ax.set_axis_off()
-        coords = np.vstack([f.xyz for f in self.frames])
-        low, high = coords.min(axis=0), coords.max(axis=0)
-        mid, radius = (low+high)/2, max(0.5, np.max(high-low)*0.6)
-        self.ax.set(xlim=(mid[0]-radius, mid[0]+radius), ylim=(mid[1]-radius, mid[1]+radius),
-                    zlim=(mid[2]-radius, mid[2]+radius))
-        self.ax.set_box_aspect((1, 1, 1))
+        self.ax = None
+        if molecule:
+            self.ax = self.fig.add_subplot(rows, cols, 1, projection="3d")
+            self.ax.set_axis_off()
+            coords = np.vstack([f.xyz for f in self.frames])
+            low, high = coords.min(axis=0), coords.max(axis=0)
+            mid, radius = (low+high)/2, max(0.5, np.max(high-low)*0.6)
+            self.ax.set(xlim=(mid[0]-radius, mid[0]+radius), ylim=(mid[1]-radius, mid[1]+radius),
+                        zlim=(mid[2]-radius, mid[2]+radius))
+            self.ax.set_box_aspect((1, 1, 1))
         self.markers = []
         self.artists = []
         self.traces = []
-        for index, (kind, data) in enumerate(series.items(), 2):
+        for index, (kind, data) in enumerate(series.items(), 1+int(molecule)):
             ax = self.fig.add_subplot(rows, cols, index)
             plot_series(ax, data, kind, dt, legend, playback=True)
             if data.active is not None:
@@ -147,13 +151,15 @@ class Dynamics:
         for artist in self.artists:
             artist.remove()
         self.artists.clear()
-        for i, j, _ in bonds(item):
-            self.artists.extend(self.ax.plot(*item.xyz[[i, j]].T, color="0.5", linewidth=2))
-        colors = [tuple(ELEMENTS.GetDefaultRGBTuple(z)) for z in item.numbers]
-        sizes = [75*ELEMENTS.GetVDWRadius(z)**2 for z in item.numbers]
-        self.artists.append(self.ax.scatter(*item.xyz.T, c=colors, s=sizes, edgecolors="0.5"))
+        if self.ax is not None:
+            for i, j, _ in bonds(item):
+                self.artists.extend(self.ax.plot(*item.xyz[[i, j]].T, color="0.5", linewidth=2))
+            colors = [tuple(ELEMENTS.GetDefaultRGBTuple(z)) for z in item.numbers]
+            sizes = [75*ELEMENTS.GetVDWRadius(z)**2 for z in item.numbers]
+            self.artists.append(self.ax.scatter(*item.xyz.T, c=colors, s=sizes, edgecolors="0.5"))
         time = index*self.dt
-        self.ax.set_title(f"Frame {index+1}   ·   {time:g} fs")
+        if self.ax is not None:
+            self.ax.set_title(f"Frame {index+1}   ·   {time:g} fs")
         for trace, steps, values in self.traces:
             stop = steps.searchsorted(index, side="right")
             trace.set_data(steps[:stop]*self.dt, values[:stop])
