@@ -3,3 +3,4 @@ recursive-include ci *.py *.mjs *.md
 recursive-include tests *.py *.cpp
 recursive-include benchmarks/2026-11-28 *.json *.csv *.log *.md *.png *.svg
 recursive-include packaging *.py *.json *.txt *.nsi *.png *.svg *.ico *.icns *.md *.patch *.LICENSE
+recursive-include docs *.md *.png
