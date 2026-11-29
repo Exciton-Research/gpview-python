@@ -1,5 +1,7 @@
 # GPView Python 0.2.3 desktop package verification
 
+Historical report: the 0.2.3 downloads remain available in the [archived distribution tree](https://github.com/Exciton-Research/gpview-python/tree/a933a3df22ad716ed6cfaebf421b8eca1612306d/dist). Current installers and verification are linked from the main README.
+
 Builds were assembled locally on Linux, without GitHub Actions. Each package includes a private native CPython interpreter, Qt Widgets/PySide6, VTK and the scientific dependencies. There is no GPView C++ runtime dependency. The application wheel's 40 application source/data files match the current source tree byte for byte.
 
 | Delivery | Checks performed | Limit |

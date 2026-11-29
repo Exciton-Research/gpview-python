@@ -1,8 +1,8 @@
 {
   "application": "GPView Python",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "target": "macos-arm64",
-  "application_commit": "8bd40d0e0c892e371f94b009696b46b080437b0d",
+  "application_commit": "538c6970912974314cb5692969da83f5ffe087a5",
   "python": "3.13.18",
   "python_source": {
     "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.13.18%2B20261124-aarch64-apple-darwin-install_only_stripped.tar.gz",
@@ -16,7 +16,7 @@
     "contourpy-1.4.0-cp313-cp313-macosx_11_0_arm64.whl": "196759a3e4db60e1546167e361090ebb6d199aa3aafc9e34ea17a5ac3b23e814",
     "cycler-0.12.1-py3-none-any.whl": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
     "fonttools-4.68.0-cp313-cp313-macosx_10_13_universal2.whl": "f15de48b82a816c72f358e772792801bd3788a156caa76e1806cb0aa8148cd61",
-    "gpview-0.2.3-py3-none-any.whl": "21030d51c90b15b43339907671be4754b94933300ea38d836ca7eec8cade6e7f",
+    "gpview-0.2.4-py3-none-any.whl": "b67171cee51bf6411c5753f347d7fcaee84b63205a0b30a23cb7e0d0e18ce58a",
     "imageio_ffmpeg-0.8.1-py3-none-macosx_12_0_arm64.whl": "5636d691e36e5274b13fe38182b1f627b2e35dcecc63944012c2470f9484fc45",
     "kiwisolver-1.5.1-cp313-cp313-macosx_11_0_arm64.whl": "77a4c8187a5948d7f8795adb765a3c7b553d07d86d88e43038fc32fc1fb9a3f3",
     "matplotlib-3.11.2-cp313-cp313-macosx_11_0_arm64.whl": "2a8285cea8ef4d92aa041d1c33788bcae82248503300f93f1ca2136b9049452f",

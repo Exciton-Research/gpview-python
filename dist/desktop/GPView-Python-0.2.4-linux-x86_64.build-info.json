@@ -1,8 +1,8 @@
 {
   "application": "GPView Python",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "target": "linux-x86_64",
-  "application_commit": "ffc4c0043eecfc2d654d86ba2ae83bceec064004",
+  "application_commit": "538c6970912974314cb5692969da83f5ffe087a5",
   "python": "3.14.10",
   "python_source": {
     "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.14.10%2B20261124-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
@@ -13,7 +13,7 @@
     "contourpy-1.4.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": "e439ab450c93455feb0218532ded3e946ec7a9b5f459069f122cfa44b89229f6",
     "cycler-0.12.1-py3-none-any.whl": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
     "fonttools-4.68.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "cbb63b26d33acc3eb61f544c22a0cadbe01682fc064b266bb0e33fa66cea853f",
-    "gpview-0.2.3-py3-none-any.whl": "21030d51c90b15b43339907671be4754b94933300ea38d836ca7eec8cade6e7f",
+    "gpview-0.2.4-py3-none-any.whl": "b67171cee51bf6411c5753f347d7fcaee84b63205a0b30a23cb7e0d0e18ce58a",
     "imageio_ffmpeg-0.8.1-py3-none-manylinux_2_28_x86_64.whl": "050d6850601c3b3890bd2b28306f3b842b3daea390a561101174375a1c460bda",
     "kiwisolver-1.5.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "18a0cfb124546a4c2e6087c5f3029c7f44b37c85b142e0ced71f73a7599ac208",
     "matplotlib-3.11.2-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": "8c8255de28f986d935a64c9ca71c0ec2d2f41d355691f5ea684725dc91413f71",
