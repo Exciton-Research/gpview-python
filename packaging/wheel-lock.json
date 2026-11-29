@@ -1,0 +1,330 @@
+{
+  "linux-x86_64": [
+    {
+      "requirement": "contourpy==1.4.0",
+      "filename": "contourpy-1.4.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "e439ab450c93455feb0218532ded3e946ec7a9b5f459069f122cfa44b89229f6"
+    },
+    {
+      "requirement": "cycler==0.12.1",
+      "filename": "cycler-0.12.1-py3-none-any.whl",
+      "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30"
+    },
+    {
+      "requirement": "fonttools==4.68.0",
+      "filename": "fonttools-4.68.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "cbb63b26d33acc3eb61f544c22a0cadbe01682fc064b266bb0e33fa66cea853f"
+    },
+    {
+      "requirement": "imageio-ffmpeg==0.8.1",
+      "filename": "imageio_ffmpeg-0.8.1-py3-none-manylinux_2_28_x86_64.whl",
+      "sha256": "050d6850601c3b3890bd2b28306f3b842b3daea390a561101174375a1c460bda"
+    },
+    {
+      "requirement": "kiwisolver==1.5.1",
+      "filename": "kiwisolver-1.5.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "18a0cfb124546a4c2e6087c5f3029c7f44b37c85b142e0ced71f73a7599ac208"
+    },
+    {
+      "requirement": "matplotlib==3.11.2",
+      "filename": "matplotlib-3.11.2-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "8c8255de28f986d935a64c9ca71c0ec2d2f41d355691f5ea684725dc91413f71"
+    },
+    {
+      "requirement": "numpy==2.5.5",
+      "filename": "numpy-2.5.5-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "c48960d420e90cf305cb1fde0d4e6082cc90512cda87a9acf0b6e04e91cf4abe"
+    },
+    {
+      "requirement": "packaging==26.4",
+      "filename": "packaging-26.4-py3-none-any.whl",
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+    },
+    {
+      "requirement": "pillow==13.0.0",
+      "filename": "pillow-13.0.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "e91c2b1cbeae768c98752e67e717e283d68dae45717b41f2d91eaee648e37b7d"
+    },
+    {
+      "requirement": "pyparsing==3.3.3",
+      "filename": "pyparsing-3.3.3-py3-none-any.whl",
+      "sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4"
+    },
+    {
+      "requirement": "PySide6_Essentials==6.12.0",
+      "filename": "pyside6_essentials-6.12.0-cp310-abi3-manylinux_2_34_x86_64.whl",
+      "sha256": "16f4b5e41daf49235ae048458243da9efe5f3d8040f9cc5aa454ce69893d3bd9"
+    },
+    {
+      "requirement": "python-dateutil==4.0.0",
+      "filename": "python_dateutil-4.0.0-py3-none-any.whl",
+      "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c"
+    },
+    {
+      "requirement": "scipy==1.18.1",
+      "filename": "scipy-1.18.1-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad"
+    },
+    {
+      "requirement": "shiboken6==6.12.0",
+      "filename": "shiboken6-6.12.0-cp310-abi3-manylinux_2_34_x86_64.whl",
+      "sha256": "3bde565bb0890044b5c7f63808adddede5abc241e9395a2bfed61919884d6240"
+    },
+    {
+      "requirement": "tzdata==2026.6",
+      "filename": "tzdata-2026.6-py2.py3-none-any.whl",
+      "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
+    },
+    {
+      "requirement": "vtk==9.7.2",
+      "filename": "vtk-9.7.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "8a762b8d6a711f1e8c9c58f319efc3aa3d7d4f97902e0045f1a4ccf2849e9345"
+    }
+  ],
+  "windows-x86_64": [
+    {
+      "requirement": "contourpy==1.4.0",
+      "filename": "contourpy-1.4.0-cp314-cp314-win_amd64.whl",
+      "sha256": "181bea01bc742734ae672fa00c717d855dd35e1f029536406538c52e7b0cd73d"
+    },
+    {
+      "requirement": "cycler==0.12.1",
+      "filename": "cycler-0.12.1-py3-none-any.whl",
+      "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30"
+    },
+    {
+      "requirement": "fonttools==4.68.0",
+      "filename": "fonttools-4.68.0-cp314-cp314-win_amd64.whl",
+      "sha256": "1782f2cf952eb262c4126b1f57b5f0e027e71bf2b632350a033dec526f448428"
+    },
+    {
+      "requirement": "imageio-ffmpeg==0.8.1",
+      "filename": "imageio_ffmpeg-0.8.1-py3-none-win_amd64.whl",
+      "sha256": "f27ca4cb85e2d4946deedbce1a81245dfd942a2bcf94b53676fb3956aa95bf1b"
+    },
+    {
+      "requirement": "kiwisolver==1.5.1",
+      "filename": "kiwisolver-1.5.1-cp314-cp314-win_amd64.whl",
+      "sha256": "f4167e87b397f273dc2356fcf1eaf50a6bac51e6105f45103ef7129c8efb0255"
+    },
+    {
+      "requirement": "matplotlib==3.11.2",
+      "filename": "matplotlib-3.11.2-cp314-cp314-win_amd64.whl",
+      "sha256": "ecea603dd2fbf8242fd31a305a8b12a4ece2de28096870c65fdd0d1e35b8d9a6"
+    },
+    {
+      "requirement": "numpy==2.5.5",
+      "filename": "numpy-2.5.5-cp314-cp314-win_amd64.whl",
+      "sha256": "20145b11776d2f7570cd61351b156a51d3a341822282095baa819d87272bc710"
+    },
+    {
+      "requirement": "packaging==26.4",
+      "filename": "packaging-26.4-py3-none-any.whl",
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+    },
+    {
+      "requirement": "pillow==13.0.0",
+      "filename": "pillow-13.0.0-cp314-cp314-win_amd64.whl",
+      "sha256": "f7cbb7a64e7ec664775195e4f81923bc8a93d9451b963f844e59118f63147a7a"
+    },
+    {
+      "requirement": "pyparsing==3.3.3",
+      "filename": "pyparsing-3.3.3-py3-none-any.whl",
+      "sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4"
+    },
+    {
+      "requirement": "PySide6_Essentials==6.12.0",
+      "filename": "pyside6_essentials-6.12.0-cp310-abi3-win_amd64.whl",
+      "sha256": "c9a95102aa23c1f86516a30d5a9be37552d324eee7e567eb7508973f1218cb42"
+    },
+    {
+      "requirement": "python-dateutil==4.0.0",
+      "filename": "python_dateutil-4.0.0-py3-none-any.whl",
+      "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c"
+    },
+    {
+      "requirement": "scipy==1.18.1",
+      "filename": "scipy-1.18.1-cp314-cp314-win_amd64.whl",
+      "sha256": "78a0d7c918e74a232394117160e7e3db503377572a45bcef8826e4ab8a35feba"
+    },
+    {
+      "requirement": "shiboken6==6.12.0",
+      "filename": "shiboken6-6.12.0-cp310-abi3-win_amd64.whl",
+      "sha256": "a1906cb8116869178c64b6bab52623bbc8b4ceed7b30bfc3c9aa0f6e67f6438e"
+    },
+    {
+      "requirement": "tzdata==2026.6",
+      "filename": "tzdata-2026.6-py2.py3-none-any.whl",
+      "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
+    },
+    {
+      "requirement": "vtk==9.7.2",
+      "filename": "vtk-9.7.2-cp314-cp314-win_amd64.whl",
+      "sha256": "38bda6a2034aaea9bf8d413148bd4941dd2e52629ad2ee69110f9455ca75ce87"
+    }
+  ],
+  "macos-arm64": [
+    {
+      "requirement": "PySide6_Essentials==6.8.3",
+      "filename": "PySide6_Essentials-6.8.3-cp39-abi3-macosx_12_0_universal2.whl",
+      "sha256": "aa56c135db924ecfaf50088baf32f737d28027419ca5fee67c0c7141b29184e3"
+    },
+    {
+      "requirement": "contourpy==1.4.0",
+      "filename": "contourpy-1.4.0-cp313-cp313-macosx_11_0_arm64.whl",
+      "sha256": "196759a3e4db60e1546167e361090ebb6d199aa3aafc9e34ea17a5ac3b23e814"
+    },
+    {
+      "requirement": "cycler==0.12.1",
+      "filename": "cycler-0.12.1-py3-none-any.whl",
+      "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30"
+    },
+    {
+      "requirement": "fonttools==4.68.0",
+      "filename": "fonttools-4.68.0-cp313-cp313-macosx_10_13_universal2.whl",
+      "sha256": "f15de48b82a816c72f358e772792801bd3788a156caa76e1806cb0aa8148cd61"
+    },
+    {
+      "requirement": "imageio-ffmpeg==0.8.1",
+      "filename": "imageio_ffmpeg-0.8.1-py3-none-macosx_12_0_arm64.whl",
+      "sha256": "5636d691e36e5274b13fe38182b1f627b2e35dcecc63944012c2470f9484fc45"
+    },
+    {
+      "requirement": "kiwisolver==1.5.1",
+      "filename": "kiwisolver-1.5.1-cp313-cp313-macosx_11_0_arm64.whl",
+      "sha256": "77a4c8187a5948d7f8795adb765a3c7b553d07d86d88e43038fc32fc1fb9a3f3"
+    },
+    {
+      "requirement": "matplotlib==3.11.2",
+      "filename": "matplotlib-3.11.2-cp313-cp313-macosx_11_0_arm64.whl",
+      "sha256": "2a8285cea8ef4d92aa041d1c33788bcae82248503300f93f1ca2136b9049452f"
+    },
+    {
+      "requirement": "numpy==2.5.5",
+      "filename": "numpy-2.5.5-cp313-cp313-macosx_14_0_arm64.whl",
+      "sha256": "e0cf407a83118faf0463ade48a4533982f1737c7c58aac29e08855f7d9ad2977"
+    },
+    {
+      "requirement": "packaging==26.4",
+      "filename": "packaging-26.4-py3-none-any.whl",
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+    },
+    {
+      "requirement": "pillow==13.0.0",
+      "filename": "pillow-13.0.0-cp313-cp313-macosx_11_0_arm64.whl",
+      "sha256": "f11a3c1358bb3c68012a7b1f41b223c3db9f7bfde90b481df028cfe1c3363313"
+    },
+    {
+      "requirement": "pyparsing==3.3.3",
+      "filename": "pyparsing-3.3.3-py3-none-any.whl",
+      "sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4"
+    },
+    {
+      "requirement": "python-dateutil==4.0.0",
+      "filename": "python_dateutil-4.0.0-py3-none-any.whl",
+      "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c"
+    },
+    {
+      "requirement": "scipy==1.18.1",
+      "filename": "scipy-1.18.1-cp313-cp313-macosx_14_0_arm64.whl",
+      "sha256": "ea324d9dd34c38bfb9bec8ca4d1b407db97dbb74029f566b8e322b1b6fe56fe6"
+    },
+    {
+      "requirement": "shiboken6==6.8.3",
+      "filename": "shiboken6-6.8.3-cp39-abi3-macosx_12_0_universal2.whl",
+      "sha256": "483efc7dd53c69147b8a8ade71f7619c79ffc683efcb1dc4f4cb6c40bb23d29b"
+    },
+    {
+      "requirement": "tzdata==2026.6",
+      "filename": "tzdata-2026.6-py2.py3-none-any.whl",
+      "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
+    },
+    {
+      "requirement": "vtk==9.7.2",
+      "filename": "vtk-9.7.2-cp313-cp313-macosx_11_0_arm64.whl",
+      "sha256": "b794ab0bf566521b7b20f05007b2fe8a05125ff1199f954d3a39412105f6de3e"
+    }
+  ],
+  "macos-x86_64": [
+    {
+      "requirement": "PySide6_Essentials==6.8.3",
+      "filename": "PySide6_Essentials-6.8.3-cp39-abi3-macosx_12_0_universal2.whl",
+      "sha256": "aa56c135db924ecfaf50088baf32f737d28027419ca5fee67c0c7141b29184e3"
+    },
+    {
+      "requirement": "contourpy==1.4.0",
+      "filename": "contourpy-1.4.0-cp313-cp313-macosx_10_13_x86_64.whl",
+      "sha256": "e21d1d4a9db5b3a793649c7ab0ddb4697f2818929eec871a7b9c45fce7b2a1ea"
+    },
+    {
+      "requirement": "cycler==0.12.1",
+      "filename": "cycler-0.12.1-py3-none-any.whl",
+      "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30"
+    },
+    {
+      "requirement": "fonttools==4.68.0",
+      "filename": "fonttools-4.68.0-cp313-cp313-macosx_10_13_x86_64.whl",
+      "sha256": "86d319a1feedfc75c8ff582d947b21fa1854e2829cb8cf9428784d750a05f1d9"
+    },
+    {
+      "requirement": "imageio-ffmpeg==0.8.1",
+      "filename": "imageio_ffmpeg-0.8.1-py3-none-macosx_10_13_x86_64.whl",
+      "sha256": "9538a10e598257263b5de1a1c1b86e7603417bc219245b1e279b452e5e48cc20"
+    },
+    {
+      "requirement": "kiwisolver==1.5.1",
+      "filename": "kiwisolver-1.5.1-cp313-cp313-macosx_10_13_x86_64.whl",
+      "sha256": "1ed0f5e49d0ceff8b72190824d9e59c062fbbc02c231b853112c78474b3f5ec2"
+    },
+    {
+      "requirement": "matplotlib==3.11.2",
+      "filename": "matplotlib-3.11.2-cp313-cp313-macosx_10_13_x86_64.whl",
+      "sha256": "7d43ff8cebb50840648cb6429b2228621dbd709010f3117b3740abb20abf21c0"
+    },
+    {
+      "requirement": "numpy==2.5.5",
+      "filename": "numpy-2.5.5-cp313-cp313-macosx_14_0_x86_64.whl",
+      "sha256": "ac910558645a4b006f70596b450712b8564730c1b2ac10291fcedd656d321ec0"
+    },
+    {
+      "requirement": "packaging==26.4",
+      "filename": "packaging-26.4-py3-none-any.whl",
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+    },
+    {
+      "requirement": "pillow==13.0.0",
+      "filename": "pillow-13.0.0-cp313-cp313-macosx_10_13_x86_64.whl",
+      "sha256": "ef5fe6b7db3f501c56000ba8fe7c7e1a35ca1d45824fbeb95a67daa85cff4dbe"
+    },
+    {
+      "requirement": "pyparsing==3.3.3",
+      "filename": "pyparsing-3.3.3-py3-none-any.whl",
+      "sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4"
+    },
+    {
+      "requirement": "python-dateutil==4.0.0",
+      "filename": "python_dateutil-4.0.0-py3-none-any.whl",
+      "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c"
+    },
+    {
+      "requirement": "scipy==1.18.1",
+      "filename": "scipy-1.18.1-cp313-cp313-macosx_14_0_x86_64.whl",
+      "sha256": "75b00eb8fb802090aa903f4ea1c7f5a584779f967361e68b7e98e531cc2d7174"
+    },
+    {
+      "requirement": "shiboken6==6.8.3",
+      "filename": "shiboken6-6.8.3-cp39-abi3-macosx_12_0_universal2.whl",
+      "sha256": "483efc7dd53c69147b8a8ade71f7619c79ffc683efcb1dc4f4cb6c40bb23d29b"
+    },
+    {
+      "requirement": "tzdata==2026.6",
+      "filename": "tzdata-2026.6-py2.py3-none-any.whl",
+      "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
+    },
+    {
+      "requirement": "vtk==9.7.2",
+      "filename": "vtk-9.7.2-cp313-cp313-macosx_10_15_x86_64.whl",
+      "sha256": "7e63af5118db0875492681cd3b647ae3284cde45635b02375a3147774c0947db"
+    }
+  ]
+}

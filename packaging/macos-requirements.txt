@@ -1,0 +1,16 @@
+numpy==2.5.5
+scipy==1.18.1
+PySide6-Essentials==6.8.3
+shiboken6==6.8.3
+vtk==9.7.2
+matplotlib==3.11.2
+Pillow==13.0.0
+imageio-ffmpeg==0.8.1
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.68.0
+kiwisolver==1.5.1
+packaging==26.4
+pyparsing==3.3.3
+python-dateutil==4.0.0
+tzdata==2026.6
