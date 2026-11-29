@@ -149,6 +149,37 @@ class DesktopTests(unittest.TestCase):
         self.window.parallel.setChecked(True)
         self.assertTrue(camera.GetParallelProjection())
 
+    def test_workspace_keeps_jobs_outputs_and_history_after_reopen(self):
+        from gpview.qt_window import MainWindow
+        self.window.load_path(DATA/'water/wavefunction.fchk')
+        self.window.analysis.setCurrentIndex(self.window.analysis.findData('bond-order'))
+        self.window.fields['overlap'].setText(str(DATA/'water/overlap.txt'))
+        for name in ('first.txt', 'second.txt'):
+            self.window.output.setText(str(self.directory/name))
+            self.window.run_analysis()
+            self.assertTrue(self.wait_analysis(), self.window.log.toPlainText())
+        jobs = self.window.workspace.jobs
+        self.assertEqual(len(jobs), 2)
+        self.assertTrue(all(j['status'] == 'Completed' for j in jobs))
+        self.assertEqual(Path(jobs[1]['outputs'][0]).name, 'first.txt')
+        original_source = self.window.source.text()
+        tree = self.window.workspace.tree
+        older_output = tree.topLevelItem(1).child(1).child(0)
+        self.window.workspace.activate(older_output)
+        self.assertEqual(self.window.source.text(), original_source)
+        self.assertIs(self.window.views.currentWidget(), self.window.table)
+        self.window.workspace.search.setText('first.txt')
+        self.assertFalse(tree.topLevelItem(1).child(1).isHidden())
+        self.assertTrue(tree.topLevelItem(1).child(0).isHidden())
+        self.window.close()
+        reopened = MainWindow(settings=self.settings)
+        try:
+            self.assertEqual(len(reopened.workspace.jobs), 2)
+            self.assertEqual(reopened.workspace.inputs, [str(DATA/'water/wavefunction.fchk')])
+            self.assertIn('Running bond-order', reopened.workspace.jobs[1]['log'])
+        finally:
+            reopened.close()
+
     def test_spectral_plot_uses_the_shared_python_kernel(self):
         source = self.directory/'energies.txt'
         source.write_text('1.0\n2.0\n')

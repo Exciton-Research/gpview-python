@@ -12,6 +12,7 @@ from vtkmodules.qt.QVTKRenderWindowInteractor import QVTKRenderWindowInteractor
 from .workbench import COMMAND_OPTIONS, DIRECTORY_OUTPUTS, PATH_OPTIONS, analysis_plan, validate_inputs
 from .runtime import analysis_command
 from .qt_widgets import Section, CompactDoubleSpinBox
+from .qt_workspace import Workspace
 
 ANALYSES = [('FCHK → WFX', 'fchk-to-wfx'), ('Wavefunction grid', 'grid'),
             ('Natural orbitals (NO)', 'no'), ('Natural difference orbitals (NDO)', 'ndo'),
@@ -105,9 +106,10 @@ class MainWindow(Q.QMainWindow):
         self._build_job_dock()
         self._build_view_controls()
         self._build_analysis_controls()
-        self.outputs = Q.QListWidget()
-        self.outputs.itemDoubleClicked.connect(lambda item: self.open_path(Path(item.text())))
-        self.controls.addTab(self.outputs, 'Output files')
+        self.workspace = Workspace(self.settings)
+        self.workspace.open_requested.connect(lambda path, source: self.open_path(Path(path), update_analysis=source))
+        self.controls.addTab(self.workspace, 'Workspace')
+        self.current_job = None
         self._menus()
         self._build_camera_toolbar()
         self.statusBar().showMessage('Open an input or load a reference molecule')
@@ -452,10 +454,23 @@ class MainWindow(Q.QMainWindow):
         toolbar = self.addToolBar('Files')
         open_action = QtGui.QAction('Open…', self)
         open_action.setShortcut(QtGui.QKeySequence.StandardKey.Open)
+        open_action.setIcon(Q.QApplication.style().standardIcon(Q.QStyle.StandardPixmap.SP_DialogOpenButton))
         open_action.triggered.connect(self.choose_file)
         toolbar.addAction(open_action)
         save = QtGui.QAction('Save screenshot…', self); save.triggered.connect(self.save_screenshot)
+        save.setShortcut(QtGui.QKeySequence.StandardKey.Save)
+        save.setIcon(Q.QApplication.style().standardIcon(Q.QStyle.StandardPixmap.SP_DialogSaveButton))
         toolbar.addAction(save)
+        file_menu = self.menuBar().addMenu('File')
+        file_menu.addAction(open_action)
+        self.recent_menu = file_menu.addMenu('Recent files')
+        file_menu.addAction(save)
+        file_menu.addSeparator()
+        quit_action = file_menu.addAction('Quit')
+        quit_action.setShortcut(QtGui.QKeySequence.StandardKey.Quit)
+        quit_action.triggered.connect(self.close)
+        self.workspace.changed.connect(self._recent_files)
+        self._recent_files()
         plot_menu = self.menuBar().addMenu('Plots')
         for label, kind in [('Matrix contours','matrix'), ('Density of states','dos'),
                             ('Absorption spectrum','spectrum'), ('Optimization energy','optimization')]:
@@ -468,14 +483,22 @@ class MainWindow(Q.QMainWindow):
         redraw = Q.QPushButton('Replot'); redraw.clicked.connect(self.redraw_plot)
         row.addWidget(redraw); self.plot_layout.addLayout(row)
 
+    def _recent_files(self):
+        self.recent_menu.clear()
+        for path in self.workspace.inputs[:10]:
+            action = self.recent_menu.addAction(Path(path).name)
+            action.setToolTip(path)
+            action.triggered.connect(lambda checked=False, path=path: self.open_path(Path(path)))
+        self.recent_menu.setEnabled(bool(self.workspace.inputs))
+
     def choose_file(self):
         path, _ = Q.QFileDialog.getOpenFileName(self, 'Open GPView input', str(Path.cwd()))
         if path:
             self.open_path(Path(path))
 
-    def open_path(self, path):
+    def open_path(self, path, update_analysis=True):
         try:
-            self.load_path(path)
+            self.load_path(path, update_analysis=update_analysis)
         except (OSError, ValueError) as exc:
             self.show_error(str(exc))
 
@@ -488,6 +511,8 @@ class MainWindow(Q.QMainWindow):
             self.table.setModel(ArrayModel(values, self.table))
             self.views.setCurrentWidget(self.table)
             self.statusBar().showMessage(f'{path.name} · {values.shape[0]} × {values.shape[1]}')
+            if update_analysis:
+                self.workspace.add_input(path)
             return
         camera = None
         old_frame = self.scene.index if self.scene else 0
@@ -549,6 +574,8 @@ class MainWindow(Q.QMainWindow):
         self.views.setCurrentWidget(self.vtk_widget)
         window.Render()
         self.statusBar().showMessage(f'Loaded {path.name}')
+        if update_analysis:
+            self.workspace.add_input(path)
 
     def reset_camera(self):
         if self.scene:
@@ -674,6 +701,8 @@ class MainWindow(Q.QMainWindow):
         self.running = True; self.cancelled = False; self.last_analysis_ok = None
         self.started_at = time.perf_counter()
         self.stage_count, self.stage_number = len(plan), 0
+        self.current_job = self.workspace.begin_job(
+            self.analysis.currentText(), self.source.text(), outputs)
         self.analysis_body.setEnabled(False); self.analysis.setEnabled(False)
         self.run_button.setEnabled(False); self.cancel_button.setEnabled(True)
         self.log.clear()
@@ -739,17 +768,23 @@ class MainWindow(Q.QMainWindow):
         if not success and not self.cancelled:
             self.log_toggle.setChecked(True)
         if success:
-            self.outputs.clear()
+            output_files = []
             for path in self.plan_outputs:
                 files = sorted(p for p in path.iterdir() if p.is_file()) if path.is_dir() else [path]
                 for file in files:
-                    self.outputs.addItem(str(file))
+                    output_files.append(file)
             last = self.plan_outputs[-1]
             if last.is_file() and last.suffix.lower() in ('.cub','.cube','.txt'):
                 try:
                     self.load_path(last, update_analysis=False)
                 except (OSError, ValueError) as exc:
                     self.log.appendPlainText(f'Output saved; automatic preview unavailable: {exc}')
+        else:
+            output_files = [path for path in self.plan_outputs if path.is_file()]
+        if self.current_job:
+            self.workspace.finish_job(self.current_job, 'Completed' if success else 'Cancelled' if self.cancelled else 'Failed',
+                                      elapsed, output_files, self.log.toPlainText())
+            self.current_job = None
         self.analysis_finished.emit(success)
 
     def cancel_analysis(self):
