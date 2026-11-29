@@ -12,7 +12,7 @@ The recorded Linux build requires glibc 2.39 or newer, standard desktop graphics
 
 All packages are development builds without publisher signing or notarization. Image structure checks on Linux do not establish successful macOS launch or rendering. Windows checks performed through Wine are identified separately from native Windows tests.
 
-See the [recorded 0.2.4 package checks](validation/2026-11-29-ui-0.2.4/README.md) for executed tests, screenshots, artifact hashes and platform limitations.
+See the [recorded 0.2.5 package checks](validation/2026-11-29-ui-0.2.5/README.md) for executed tests, screenshots, artifact hashes and platform limitations.
 
 ## Build inputs and provenance
 
@@ -20,13 +20,13 @@ Use Python 3.12 or newer for the packaging tools. Build the GPView wheel first. 
 
 Every payload includes `build-info.json` with its application revision, target, Python/Qt/VTK versions and input hashes. Wheel copyright/license files and the Python license are retained. Linux native-library notices and a hash inventory are collected separately. Optional Mac Qt SQL drivers are omitted because GPView does not use databases and those drivers require external vendor libraries.
 
-Outputs are written to `dist/desktop/`, with build manifests and `SHA256SUMS`. The published 0.2.4 installers are committed using Git LFS, with direct downloads in the repository README. Other generated build outputs remain ignored. Source archives include the packaging tools, assets and input locks.
+Outputs are written to `dist/desktop/`, with build manifests and `SHA256SUMS`. The published 0.2.5 installers are committed using Git LFS, with direct downloads in the repository README. Other generated build outputs remain ignored. Source archives include the packaging tools, assets and input locks.
 
 ```sh
 python -m pip install build
 python -m build --outdir build/installer-wheels
 python tools/package_desktop.py --target all --stage-only --jobs 4 \
-  --wheel build/installer-wheels/gpview-0.2.4-py3-none-any.whl
+  --wheel build/installer-wheels/gpview-0.2.5-py3-none-any.whl
 ```
 
 `--pip /path/to/pip.pyz` supports build environments without an installed pip module. Temporary downloads stay under the build directory. To update dependency versions deliberately, edit the relevant requirement list and use `--refresh-wheel-lock`; review and commit the resulting hashes before distributing a build. Clear that target's old wheel cache when changing its Python ABI or dependency versions.
@@ -35,7 +35,7 @@ python tools/package_desktop.py --target all --stage-only --jobs 4 \
 
 ```sh
 python tools/package_desktop.py --target linux-x86_64 \
-  --wheel build/installer-wheels/gpview-0.2.4-py3-none-any.whl \
+  --wheel build/installer-wheels/gpview-0.2.5-py3-none-any.whl \
   --appimage-tool /path/to/linuxdeploy-plugin-appimage
 ```
 
@@ -49,7 +49,7 @@ Install NSIS 3.10 or newer on the build host. It can create the native 64-bit in
 
 ```sh
 python tools/package_desktop.py --target windows-x86_64 \
-  --wheel build/installer-wheels/gpview-0.2.4-py3-none-any.whl \
+  --wheel build/installer-wheels/gpview-0.2.5-py3-none-any.whl \
   --makensis /path/to/makensis --nsis-dir /path/to/nsis
 ```
 
@@ -57,7 +57,7 @@ NSIS uses anonymous `/tmp` files on Linux even when `TMPDIR` is set. On constrai
 
 The builder snapshots its NSIS recipe and prepares a separate Windows release payload. It omits dependency test suites, bytecode caches, pip and unused Qt SDK/QML/SQL assets while retaining runtime libraries, reference data and license files. The generated uninstaller deletes owned files individually and removes empty directories; user-added files are preserved.
 
-Run `GPView-Python-0.2.4-windows-x86_64-setup.exe`, then use the GPView Python shortcut. Installation is per user under Local AppData and does not require administrator privileges. The shortcut starts the private `pythonw.exe`; calculation workers use the adjacent console `python.exe` so their output can be captured by Qt. `GPView.cmd` supports console use with `--analysis-worker` or `--version`.
+Run `GPView-Python-0.2.5-windows-x86_64-setup.exe`, then use the GPView Python shortcut. Installation is per user under Local AppData and does not require administrator privileges. The shortcut starts the private `pythonw.exe`; calculation workers use the adjacent console `python.exe` so their output can be captured by Qt. `GPView.cmd` supports console use with `--analysis-worker` or `--version`.
 
 ## macOS DMG
 
@@ -66,7 +66,7 @@ On a Mac, the builder uses `hdiutil` to create and verify the image. Linux can a
 ```sh
 python tools/build_dmg_tools.py
 python tools/package_desktop.py --target macos-arm64 --target macos-x86_64 --jobs 2 \
-  --wheel build/installer-wheels/gpview-0.2.4-py3-none-any.whl \
+  --wheel build/installer-wheels/gpview-0.2.5-py3-none-any.whl \
   --mkfs-hfs /path/to/mkfs.hfsplus \
   --hfsplus build/dmg-tools/hfsplus --dmg-tool build/dmg-tools/dmg
 ```

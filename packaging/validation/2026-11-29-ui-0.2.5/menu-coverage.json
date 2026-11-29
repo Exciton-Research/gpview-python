@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "cpp_source_sha256": "1f0788b11237c10f2c8de6204103f281bf56c31b91bc96accf341e13ef45666d",
+  "active_cpp_menu_actions": 16,
+  "qt_workflows": {
+    "Analysis/Cube Analysis/Single Cube": "Single cube: square, scale and units",
+    "Analysis/Cube Analysis/Two Cubes": "Two cubes: sum and difference",
+    "Analysis/Density Matrix Analysis/1TDM Analysis": "Transition-density analysis",
+    "Analysis/Density Matrix Analysis/DM Analysis": "Bond orders",
+    "Analysis/Extract G09 rwf dumped files": "Extract G09 RWF dump\u2026",
+    "Analysis/Interface G09 fchk file": "Formatted checkpoint (FCHK)",
+    "Analysis/Interface G09 wfx file": "Wavefunction grid (WFX / FCHK)",
+    "File/Exit": "Quit",
+    "File/Open a File": "Open\u2026",
+    "File/Save Single Screenshot": "Save screenshot\u2026",
+    "Graphics/Images to Movie": "Images to movie\u2026",
+    "Graphics/Matrix Contours and Color Maps": "Matrix contours and color maps\u2026",
+    "Graphics/Plot DOS and Spectrum": "Plot DOS and spectrum",
+    "Graphics/View NonAdiabaticESMD": "View NonAdiabaticESMD\u2026",
+    "Graphics/Visualize a Pair of Cubes": "Visualize a pair of cubes\u2026",
+    "Graphics/Visualize a Single Cube": "Visualize a single cube\u2026"
+  }
+}

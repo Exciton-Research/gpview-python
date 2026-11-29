@@ -1,10 +1,4 @@
-fd3f165d8f8bffb0eebfcded33258878ef3023c8884dbff36374c27ea0bcca9d  GPView-Python-0.2.4-linux-x86_64.AppImage
-71d47495006ba12c9f4737b60ac382963ab9e34c63339d5cab113d33c744c94b  GPView-Python-0.2.4-linux-x86_64.build-info.json
-019eb3bc1474ec6b24705a346ccf5acb04ab8e0553331ee302e36c4e48445969  GPView-Python-0.2.4-linux-x86_64.deb
-dfb6034b07f10180f38833820670473f51abdb479c718b592807994895b42a48  GPView-Python-0.2.4-linux-x86_64.tar.gz
-890a4225d5d25074488a5f483416f1f651fb32cf7de8c5c224aac5ee6b50214b  GPView-Python-0.2.4-macos-arm64-unsigned.dmg
-0fb11228e8cfb6ed647a7df98a2a1984193cc6bbe0dec0b4a6fc3274c2f9068a  GPView-Python-0.2.4-macos-arm64.build-info.json
-fe6ce984065711a252f57e00b217c00a4bddad116345eb925173d96c30af2bf6  GPView-Python-0.2.4-macos-x86_64-unsigned.dmg
-6fbcc2b142771bb5d307cf9e283ea4845726e9902f6bda5e05b85ebe5d89b789  GPView-Python-0.2.4-macos-x86_64.build-info.json
-e145a57c164d6291127d5a6e6129866a21c0ea60d060e34d4502df76764ddf9d  GPView-Python-0.2.4-windows-x86_64-setup.exe
-f18e78f0c0f20be02518c1aac95ca0dcce82b59622e63adf6636327553ae66d7  GPView-Python-0.2.4-windows-x86_64.build-info.json
+2cee0ebd1cff545d2d534df0decb91abcf45dd7fbce62df3a1cc63168dc96963  GPView-Python-0.2.5-linux-x86_64.AppImage
+833d09adfbbc467fab4f5730b87fc3fe29facc23aa943ef4b122c8901fbe4240  GPView-Python-0.2.5-linux-x86_64.build-info.json
+cac6ca41c5d6ed06f65d7b5df428670901ee4637ee3ec436ca74147731598879  GPView-Python-0.2.5-linux-x86_64.deb
+8c179cd88b9f6a2acac04b29d1f775870ab58a04177d402590fc940b8f099423  GPView-Python-0.2.5-linux-x86_64.tar.gz
