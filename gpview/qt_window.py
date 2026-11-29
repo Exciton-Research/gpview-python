@@ -551,7 +551,13 @@ class MainWindow(Q.QMainWindow):
             raise ValueError(f'Input file does not exist: {path}')
         if path.suffix.lower() in ('.txt', '.dat', '.csv'):
             values = np.loadtxt(path, ndmin=2, delimiter=',' if path.suffix.lower() == '.csv' else None)
+            previous_model = self.table.model()
+            previous_selection = self.table.selectionModel()
             self.table.setModel(ArrayModel(values, self.table))
+            if previous_selection:
+                previous_selection.deleteLater()
+            if previous_model:
+                previous_model.deleteLater()
             self.table_path = path
             self.views.setCurrentWidget(self.table)
             self.statusBar().showMessage(f'{path.name} · {values.shape[0]} × {values.shape[1]}')

@@ -19,7 +19,7 @@ def main():
     if not Path(gpview.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()):
         parser.error('GPView must be imported from this private Python runtime')
     patterns = ['test_analysis.py', 'test_batched_grid.py', 'test_reference_molecules.py',
-                'test_workbench.py', 'test_runtime.py', 'test_visualization.py']
+                'test_workbench.py', 'test_runtime.py', 'test_visualization.py', 'test_measurements.py']
     if args.desktop:
         os.environ['GPVIEW_QT_TESTS'] = '1'
         patterns.append('test_desktop.py')
