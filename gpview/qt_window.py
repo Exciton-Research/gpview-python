@@ -18,7 +18,7 @@ from .qt_inspector import AtomInspector
 ANALYSES = [('FCHK → WFX', 'fchk-to-wfx'), ('Wavefunction grid', 'grid'),
             ('Natural orbitals (NO)', 'no'), ('Natural difference orbitals (NDO)', 'ndo'),
             ('Natural transition orbitals (NTO)', 'nto'), ('Bond orders', 'bond-order'),
-            ('Transition-density analysis', 'transition'), ('RWF dump extraction', 'rwf')]
+            ('Transition-density analysis', 'transition'), ('RWF dump extraction', 'rwf'), ('Cube arithmetic / units', 'cube')]
 GRID_JOBS = ['orbital', 'density', 'gradient-norm', 'laplacian', 'hole-particle', 'transition',
              'hole-full', 'particle-full', 'transition-full', 'attachment', 'detachment']
 GRID_JOBS += [f'{stem}-{spin}' for stem in ('density', 'gradient', 'laplacian', 'hole-full',
@@ -270,11 +270,13 @@ class MainWindow(Q.QMainWindow):
         self.bonds = self.combo([('Single', 'single'), ('Multiple', 'multiple'), ('Hidden', 'none')])
         self.labels = Q.QCheckBox('Atom labels')
         self.charges = Q.QCheckBox('Mulliken charges')
+        self.vdw_overlay = Q.QCheckBox('VDW surface overlay')
         self.charges.setToolTip('Available when Mulliken charges are present in a Gaussian log.')
         form.addRow('Representation', self.style)
         form.addRow('Bonds', self.bonds)
         form.addRow(self.labels)
         form.addRow(self.charges)
+        form.addRow(self.vdw_overlay)
         layout.addWidget(self.molecule_section)
         self.cube_section = Section('Cube surfaces')
         form = self.cube_section.form
@@ -282,7 +284,9 @@ class MainWindow(Q.QMainWindow):
         self.other_cube.setPlaceholderText('Optional second cube')
         form.addRow('Compare with', self.path_row(self.other_cube))
         self.field = self.number(1, 1)
+        self.other_field = self.number(1, 1)
         form.addRow('Field index', self.field)
+        form.addRow('Comparison field', self.other_field)
         self.field.setToolTip('One-based field index in a multi-field cube.')
         self.iso_low, self.iso_high = self.decimal(-.03), self.decimal(.03)
         self.iso_low.setSingleStep(.005)
@@ -303,6 +307,9 @@ class MainWindow(Q.QMainWindow):
         note = Q.QLabel('Isovalues use the scalar units stored in the cube file.')
         note.setWordWrap(True)
         form.addRow(note)
+        from .qt_cubes import CubeControls
+        self.cube_advanced = CubeControls(self)
+        form.addRow(self.cube_advanced)
         layout.addWidget(self.cube_section)
         self.view_section = Section('Display')
         self.axes = Q.QCheckBox('Orientation axes')
@@ -367,10 +374,15 @@ class MainWindow(Q.QMainWindow):
                   'kind':'Bond order', 'heavy':'Heavy atoms only', 'alpha':'Alpha density', 'beta':'Beta density',
                   'record':'RWF record', 'nbasis':'Basis functions', 'mseek':'Response offset',
                   'nfc':'Frozen occupied', 'nfv':'Frozen virtual', 'noa':'Active alpha occupied',
-                  'nva':'Active alpha virtual', 'nob':'Active beta occupied', 'nvb':'Active beta virtual'}
+                  'nva':'Active alpha virtual', 'nob':'Active beta occupied', 'nvb':'Active beta virtual',
+                  'operation':'Cube operation', 'other':'Second cube / density', 'factor':'Scale factor',
+                  'field':'First cube field (1-based)', 'other_field':'Second cube field (1-based)'}
         choices = {'job':GRID_JOBS, 'quality':[('Coarse · 0.9 bohr', 0), ('Medium · 0.6 bohr', 1), ('Fine · 0.3 bohr', 2)],
                    'method':['SCF', 'CI'], 'source':['cis', 'tdm', 'unrestricted', 'energies'],
-                   'kind':['mayer', 'wiberg', 'mulliken']}
+                   'kind':['mayer', 'wiberg', 'mulliken'],
+                   'operation':[('Square', 'square'), ('Scale', 'scale'), ('First + second', 'add'),
+                                ('First − second', 'subtract'), ('Bohr → angstrom', 'bohr-to-angstrom'),
+                                ('Angstrom → bohr', 'angstrom-to-bohr'), ('Reduced density gradient', 'rdg')]}
         names = dict.fromkeys(name for options in COMMAND_OPTIONS.values() for name in options)
         self.advanced = Section('Advanced options', expanded=False)
         advanced_names = {'nfc', 'nfv', 'noa', 'nva', 'nob', 'nvb', 'mseek'}
@@ -381,11 +393,13 @@ class MainWindow(Q.QMainWindow):
                 widget = Q.QLineEdit()
             elif name in ('unrestricted', 'heavy'):
                 widget = Q.QCheckBox()
+            elif name == 'factor':
+                widget = self.decimal(1)
             elif name == 'mode':
                 widget = self.combo(['ci', 'rho', 'unrestricted'])
             else:
-                widget = self.number(514 if name == 'record' else 1 if name in ('nstates','orbital','nbasis') else 0,
-                                     1 if name in ('nstates','orbital','nbasis') else 0)
+                widget = self.number(514 if name == 'record' else 1 if name in ('nstates','orbital','nbasis','field','other_field') else 0,
+                                     1 if name in ('nstates','orbital','nbasis','field','other_field') else 0)
             self.fields[name] = widget
             row = Q.QWidget(); box = Q.QVBoxLayout(row); box.setContentsMargins(0,0,0,0)
             box.addWidget(Q.QLabel(labels[name]))
@@ -419,12 +433,13 @@ class MainWindow(Q.QMainWindow):
             signal.connect(lambda *_: self.validation_timer.start())
         self.fields['source'].currentIndexChanged.connect(self._analysis_context)
         self.fields['job'].currentIndexChanged.connect(self._analysis_context)
+        self.fields['operation'].currentIndexChanged.connect(self._analysis_context)
         self._analysis_changed()
 
     def _analysis_options(self):
         return {name: (widget.currentData() if isinstance(widget, Q.QComboBox) else
                        widget.isChecked() if isinstance(widget, Q.QCheckBox) else
-                       widget.value() if isinstance(widget, Q.QSpinBox) else widget.text())
+                       widget.value() if isinstance(widget, (Q.QSpinBox, Q.QDoubleSpinBox)) else widget.text())
                 for name in COMMAND_OPTIONS[self.analysis.currentData()] if name in self.active_options
                 for widget in [self.fields[name]]}
 
@@ -441,6 +456,12 @@ class MainWindow(Q.QMainWindow):
     def _analysis_context(self):
         command = self.analysis.currentData()
         visible = set(COMMAND_OPTIONS[command])
+        if command == 'cube':
+            operation = self.fields['operation'].currentData()
+            if operation not in ('add', 'subtract', 'rdg'):
+                visible -= {'other', 'other_field'}
+            if operation != 'scale':
+                visible.discard('factor')
         if command == 'grid' and self.fields['job'].currentData() not in ('orbital', 'hole-particle', 'transition'):
             visible.discard('orbital')
         if command == 'nto':
@@ -468,7 +489,8 @@ class MainWindow(Q.QMainWindow):
             'nto': 'Compute natural transition orbitals. Required files depend on the selected source.',
             'bond-order': 'Compute an atom-by-atom bond-order matrix using the AO overlap.',
             'transition': 'Analyze a transition-density matrix and its atomic contributions.',
-            'rwf': 'Extract records from Gaussian RWF dump text. Advanced counts must match the calculation.'}
+            'rwf': 'Extract records from Gaussian RWF dump text. Advanced counts must match the calculation.',
+            'cube': 'Operate on selected scalar cube fields. Pair operations require matching grids and units. RDG uses a gradient cube first and a density cube second.'}
         self.analysis_help.setText(descriptions[command])
         self._analysis_context()
         modes = ['charge-transfer','sctnm','square','rms','absolute','diagonal'] if command == 'transition' else ['ci','rho','unrestricted']
@@ -487,7 +509,7 @@ class MainWindow(Q.QMainWindow):
                 self.output.setText(path)
         old_button.clicked.connect(choose_output)
         stem = Path(self.source.text()).stem or 'analysis'
-        suffix = '.cub' if command == 'grid' else '.wfx' if command == 'fchk-to-wfx' else '.txt'
+        suffix = '.cub' if command in ('grid', 'cube') else '.wfx' if command == 'fchk-to-wfx' else '.txt'
         self.output.setText(str(Path.cwd()/'experiments'/(stem+'-'+command+('' if command in DIRECTORY_OUTPUTS else suffix))))
         self._validate_analysis()
 
@@ -573,14 +595,14 @@ class MainWindow(Q.QMainWindow):
             camera.DeepCopy(self.scene.renderers[0].GetActiveCamera())
         if path.suffix.lower() in ('.cub', '.cube'):
             from .cubes import CubeSettings, cube_scene
-            settings = CubeSettings(count=self.contours.value(), iso=(self.iso_low.value(),self.iso_high.value()),
-                                    opacity=self.opacity.value(), wireframe=self.wireframe.isChecked(),
-                                    box=self.bounds.isChecked())
-            scene = cube_scene(path, self.other_cube.text() or None, field=self.field.value(), settings=settings)
+            settings = self.cube_advanced.values()
+            scene = cube_scene(path, self.other_cube.text() or None, field=self.field.value(),
+                               other_field=self.other_field.value(), settings=settings)
         else:
             from .scene import molecule_scene
             scene = molecule_scene(path, style=self.style.currentData(), bond_mode=self.bonds.currentData(),
-                                   labels=self.labels.isChecked(), charges=self.charges.isChecked() and path.suffix.lower() in ('.log','.out'))
+                                   labels=self.labels.isChecked(), charges=self.charges.isChecked() and path.suffix.lower() in ('.log','.out'),
+                                   vdw_overlay=self.vdw_overlay.isChecked())
         self.play_timer.stop()
         window = self.vtk_widget.GetRenderWindow()
         if self.scene:
@@ -894,6 +916,8 @@ class MainWindow(Q.QMainWindow):
             self.analysis_feedback.setText(str(exc))
 
     def start_plan(self, plan, outputs):
+        if self.running:
+            raise ValueError('Wait for the current calculation or cancel it first')
         if not plan:
             raise ValueError('No calculation stages were selected')
         self.queue = list(plan)

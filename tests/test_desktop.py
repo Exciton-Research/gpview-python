@@ -112,6 +112,38 @@ class DesktopTests(unittest.TestCase):
         self.assertFalse(self.window.queue)
         self.assertTrue(self.window.run_button.isEnabled())
 
+    def test_cube_arithmetic_runs_in_worker_and_preserves_inputs(self):
+        from gpview.cubeio import Cube, read_cube, write_cube
+        source = self.directory/'source.cub'
+        cube = Cube(['test','signed'], 1, [0,0,0], [(2,[1,0,0]),(2,[0,1,0]),(2,[0,0,1])],
+                    [['1','1','0','0','0']], [-1.,1.,2.,3.,4.,5.,6.,7.])
+        write_cube(source, cube)
+        self.window.analysis.setCurrentIndex(self.window.analysis.findData('cube'))
+        self.window.source.setText(str(source))
+        self.window.output.setText(str(self.directory/'square.cub'))
+        self.window.run_analysis()
+        self.assertTrue(self.wait_analysis(), self.window.log.toPlainText())
+        np.testing.assert_allclose(read_cube(self.directory/'square.cub').values, np.square(cube.values))
+        self.assertEqual(read_cube(source).values, cube.values)
+        self.window.fields['operation'].setCurrentIndex(self.window.fields['operation'].findData('add'))
+        self.assertFalse(self.window._validate_analysis())
+
+    def test_advanced_cube_settings_roundtrip_and_real_render(self):
+        from gpview.cubes import CubeSettings
+        parameters = self.directory/'view.par'
+        expected = CubeSettings(count=3, opacity=.45, iso=(-.04,.06), scalar=(-.1,.2),
+                                plane=(0,0,0,0,0,1), bond_scale=22, hydrogen_scale=23)
+        expected.save(parameters)
+        controls = self.window.cube_advanced
+        controls.load(parameters)
+        self.assertEqual(controls.values(), expected)
+        self.window.other_cube.setText('comparison.cub')
+        with self.assertRaises(ValueError):
+            controls.save(self.directory/'paired.par')
+        self.window.other_cube.clear()
+        controls.save(self.directory/'saved.par')
+        self.assertEqual(CubeSettings.load(self.directory/'saved.par'), expected)
+
     def test_context_controls_and_apply_preserve_camera_and_frame(self):
         source = self.directory/'trajectory.xyz'
         source.write_text('2\nfirst\nH 0 0 0\nH 1 0 0\n2\nsecond\nH 0 0 0\nH 2 0 0\n')

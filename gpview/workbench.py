@@ -11,9 +11,10 @@ COMMAND_OPTIONS = {
     'bond-order': ('overlap', 'kind', 'alpha', 'beta'),
     'transition': ('overlap', 'matrix', 'mode', 'heavy'),
     'rwf': ('record', 'nbasis', 'nstates', 'mseek', 'noa', 'nva', 'nob', 'nvb'),
+    'cube': ('operation', 'other', 'factor', 'field', 'other_field'),
 }
 DIRECTORY_OUTPUTS = {'no', 'ndo', 'nto', 'rwf'}
-PATH_OPTIONS = {'overlap', 'matrix', 'x_plus_y', 'x_minus_y', 'alpha', 'beta'}
+PATH_OPTIONS = {'overlap', 'matrix', 'x_plus_y', 'x_minus_y', 'alpha', 'beta', 'other'}
 
 
 def _arguments(command, source, output, options):
@@ -64,6 +65,11 @@ def validate_inputs(command, source, output, options=None):
             raise ValueError('AO transition-density NTOs need an overlap matrix')
     if command == 'grid' and output.suffix.lower() not in ('.cub', '.cube'):
         raise ValueError('Choose a .cub or .cube output for the grid')
+    if command == 'cube':
+        if output.suffix.lower() not in ('.cub', '.cube'):
+            raise ValueError('Choose a .cub or .cube output')
+        if options.get('operation') in ('add', 'subtract', 'rdg') and not options.get('other'):
+            raise ValueError('Select the second cube; for RDG it must contain density')
     if command in DIRECTORY_OUTPUTS and output.exists() and not output.is_dir():
         raise ValueError('This analysis needs an output directory')
     return source, output, options, inputs

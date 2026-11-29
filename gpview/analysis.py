@@ -12,10 +12,17 @@ from .wfx_eval import wfx_cube
 def parser():
     p = argparse.ArgumentParser(prog="gpview-analyze", description=__doc__)
     commands = p.add_subparsers(dest="command", required=True)
-    for name in ("fchk-to-wfx", "no", "ndo", "nto", "grid", "bond-order", "transition", "rwf"):
+    for name in ("fchk-to-wfx", "no", "ndo", "nto", "grid", "bond-order", "transition", "rwf", 'cube'):
         c = commands.add_parser(name)
         c.add_argument("path", help="FCHK, WFX or text rwfdump input")
         c.add_argument("-o", "--output", required=True)
+        if name == 'cube':
+            from .cubeops import OPERATIONS
+            c.add_argument('--operation', choices=OPERATIONS, default='square')
+            c.add_argument('--other')
+            c.add_argument('--factor', type=float, default=1.0)
+            c.add_argument('--field', type=int, default=1)
+            c.add_argument('--other-field', type=int, default=1)
         if name in ("no", "ndo", "nto", "bond-order", "transition"):
             c.add_argument("--overlap")
         if name in ("no", "ndo"):
@@ -55,6 +62,9 @@ def parser():
 
 
 def run(a):
+    if a.command == 'cube':
+        from .cubeops import transform
+        return transform(a.path, a.output, a.operation, a.other, a.factor, a.field, a.other_field)
     if hasattr(a, "nstates") and a.nstates < 1:
         raise ValueError("nstates must be positive")
     if a.command in ("no", "ndo", "bond-order") and not a.overlap:
