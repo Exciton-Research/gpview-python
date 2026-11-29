@@ -143,6 +143,9 @@ class DesktopTests(unittest.TestCase):
         self.window.other_cube.clear()
         controls.save(self.directory/'saved.par')
         self.assertEqual(CubeSettings.load(self.directory/'saved.par'), expected)
+        controls.cpp_defaults()
+        self.assertEqual(controls.values(),CubeSettings())
+        self.assertEqual(self.window.background_rgb(),(.9,.95,1))
 
     def test_context_controls_and_apply_preserve_camera_and_frame(self):
         source = self.directory/'trajectory.xyz'

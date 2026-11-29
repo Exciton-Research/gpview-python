@@ -10,20 +10,20 @@ The Qt desktop combines the VTK molecule view with ordered atom selection and ge
 
 ## Download and install
 
-GPView Python **0.2.4** installers include Python, Qt, VTK, NumPy and SciPy. Download the package for your operating system:
+GPView Python **0.2.5** installers include Python, Qt, VTK, NumPy and SciPy. Download the package for your operating system:
 
 | System | Download | Requirement |
 | --- | --- | --- |
-| Windows x86_64 | [EXE installer](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.4-windows-x86_64-setup.exe) | Windows 10 1809 or newer |
-| Apple Silicon Mac | [Unsigned DMG](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.4-macos-arm64-unsigned.dmg) | macOS 14 or newer |
-| Intel Mac | [Unsigned DMG](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.4-macos-x86_64-unsigned.dmg) | macOS 14 or newer |
-| Linux x86_64 | [AppImage](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.4-linux-x86_64.AppImage), [Debian package](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.4-linux-x86_64.deb), [portable archive](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.4-linux-x86_64.tar.gz) | glibc 2.39+, desktop OpenGL drivers |
+| Windows x86_64 | [EXE installer](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.5-windows-x86_64-setup.exe) | Windows 10 1809 or newer |
+| Apple Silicon Mac | [Unsigned DMG](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.5-macos-arm64-unsigned.dmg) | macOS 14 or newer |
+| Intel Mac | [Unsigned DMG](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.5-macos-x86_64-unsigned.dmg) | macOS 14 or newer |
+| Linux x86_64 | [AppImage](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.5-linux-x86_64.AppImage), [Debian package](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.5-linux-x86_64.deb), [portable archive](https://github.com/Exciton-Research/gpview-python/raw/refs/heads/main/dist/desktop/GPView-Python-0.2.5-linux-x86_64.tar.gz) | glibc 2.39+, desktop OpenGL drivers |
 
-Run the Windows installer and open its GPView Python shortcut. On Mac, drag the application from the DMG to Applications. On Linux, make the AppImage executable (`chmod +x GPView-Python-0.2.4-linux-x86_64.AppImage`) and open it, or install the Debian package with your package manager.
+Run the Windows installer and open its GPView Python shortcut. On Mac, drag the application from the DMG to Applications. On Linux, make the AppImage executable (`chmod +x GPView-Python-0.2.5-linux-x86_64.AppImage`) and open it, or install the Debian package with your package manager.
 
-These are unsigned development builds. Mac images passed structural checks but have not been run on a native Mac and are not notarized. Windows runtime and installer checks passed under Wine; native Windows execution remains untested. Linux runtime, AppImage and relocated Debian-payload rendering checks passed. See [verification results](packaging/validation/2026-11-29-ui-0.2.4/README.md) and [SHA-256 checksums](dist/desktop/SHA256SUMS).
+These are unsigned development builds. Mac images passed structural checks but have not been run on a native Mac and are not notarized. Windows runtime and installer checks passed under Wine; native Windows execution remains untested. Linux runtime, AppImage and relocated Debian-payload rendering checks passed. See [verification results](packaging/validation/2026-11-29-ui-0.2.5/README.md) and [SHA-256 checksums](dist/desktop/SHA256SUMS).
 
-Installers are stored in [`dist/desktop`](dist/desktop) with Git LFS; the download links above retrieve the binary files. Source clones need Git LFS to materialize them. The [Python wheel and source distribution](dist/source) are also committed for users installing into their own Python environment; desktop dependencies are installed with `python -m pip install '/path/to/gpview-0.2.4-py3-none-any.whl[desktop]'`.
+Installers are stored in [`dist/desktop`](dist/desktop) with Git LFS; the download links above retrieve the binary files. Source clones need Git LFS to materialize them. The [Python wheel and source distribution](dist/source) are also committed for users installing into their own Python environment; desktop dependencies are installed with `python -m pip install '/path/to/gpview-0.2.5-py3-none-any.whl[desktop]'`.
 
 This package is the shared calculation backend for the sibling `gpview-agent` terminal application. Both require Python 3.10 or newer. The agent depends on GPView 0.2.x and uses its conversion, linear algebra, grid, RWF, density-matrix, cube-reading and spectral routines directly. Install both from this directory with `python -m pip install -e . -e ../gpview-agent`. The agent's browser views do not require the optional VTK/Matplotlib dependencies. `gpview` starts the agent, `gpview-analyze` runs this package's calculation CLI, and `gpview-view` opens its desktop views.
 
@@ -49,6 +49,12 @@ Water electron-density cube generated locally from the bundled RHF wavefunction.
 The Analysis tab runs FCHK conversion, NO/NDO/NTO, grid generation, bond orders, transition-density analysis and RWF extraction through the same Python backend as `gpview-analyze`. A grid requested from an FCHK first creates a WFX in a separate Python stage. Calculations run in Python subprocesses so the Qt event loop stays responsive; Cancel stops the active process and pending stages. Existing outputs require confirmation, and selected input files cannot be overwritten. Results appear in the viewport, matrix table, log and output-file list. Unrestricted FCHK inputs are detected when converting for a grid; choose the appropriate alpha, beta, total or spin field for the intended analysis.
 
 Qt/VTK need a graphical desktop and a working OpenGL driver. A local startup/render check is `gpview-gui --smoke-test desktop.png`; it saves the full interface and a separate viewport PNG. Run the interactive integration tests on a display with `GPVIEW_QT_TESTS=1 python -m unittest discover -s tests -p test_desktop.py -v`. These checks exercise real Python jobs, cancellation, trajectories, tables and plots. Headless numerical installations do not need Qt or VTK.
+
+## C++ workflow access in Qt
+
+Version 0.2.5 adds Graphics and Analysis menu entry points for the legacy desktop workflows, cube arithmetic and unit conversion, advanced cube parameters and `.par` exchange, synchronized dynamics charts, ordered image-to-movie encoding, trajectory movies/frame images, XYZ export and FCHK charge export. Long exports run in the same cancellable worker system as calculations. The integrated Qt layout is retained.
+
+See the [menu-by-menu audit and same-input rendering comparison](docs/GUI_PARITY.md) for verified coverage and remaining differences. Menu coverage does not imply that every legacy dialog option or rendered pixel is identical.
 
 ## Command-line views
 

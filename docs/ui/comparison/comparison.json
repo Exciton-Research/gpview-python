@@ -1,0 +1,67 @@
+{
+  "cpp_version": "GPView 1.2.1",
+  "cpp_sha256": "c98a289a9ae9f06e18fc9de6c9f0fa59383b58d6ca9bb325eb0d3d69284001d6",
+  "python_vtk": "9.7.2",
+  "shared_settings": {
+    "size": [
+      800,
+      600
+    ],
+    "background": [
+      0.9,
+      0.95,
+      1.0
+    ],
+    "cube": {
+      "count": 3,
+      "iso": [
+        -0.05,
+        0.05
+      ],
+      "scalar": [
+        -0.05,
+        0.05
+      ],
+      "opacity": 0.3,
+      "bounds": true,
+      "bond_scale": 30,
+      "hydrogen_scale": 30
+    },
+    "camera": "Front perspective, 30 degree view angle; fit each renderer visible bounds."
+  },
+  "limits": [
+    "C++ uses internal actor scaling; camera distances are fitted in each renderer, not asserted numerically equal.",
+    "Lighting, atom glyph construction, orientation markers and VTK versions differ. No pixel-equality claim."
+  ],
+  "cases": [
+    {
+      "input": "water.xyz",
+      "input_sha256": "eaa6d59f4d05d135fa52789238ccde26f1b168812eba6dd0bc330d03664bbf70",
+      "images": [
+        "water-cpp.png",
+        "water-python.png"
+      ],
+      "foreground_iou": 0.8896761133603239,
+      "mean_absolute_rgb_difference": 0.5983298611111111,
+      "image_sha256": {
+        "water-cpp.png": "e18c993f33c8bfb6f6e7fac78a428fcdae9cf15b8ce6aa1e3a33ed9e47e9731e",
+        "water-python.png": "16b806cef1bea136bd954a675d552db6397b39caf2a8927ee1ecf97d860d4b59"
+      }
+    },
+    {
+      "input": "synthetic-orbital.cube",
+      "input_sha256": "61bb54f81e6cdc1e9b2efa19f05195822068c56c967ec8832ced94c0c5413ffe",
+      "images": [
+        "cube-cpp.png",
+        "cube-python.png"
+      ],
+      "foreground_iou": 0.9729354229187507,
+      "mean_absolute_rgb_difference": 2.1006104166666666,
+      "image_sha256": {
+        "cube-cpp.png": "b3300f52073410e7542b9c41bab3ffc8cbe878d752607f8d03ab14efbbd80221",
+        "cube-python.png": "f6d7242a177fba673b887ac1eddaf8f4828f6120da5de21d6bf08fdd680d8260"
+      }
+    }
+  ],
+  "status": "captured"
+}

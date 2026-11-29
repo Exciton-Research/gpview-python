@@ -23,6 +23,9 @@ class CubeControls(Section):
         for label, callback in [('Load .par…', self.choose_load), ('Save .par…', self.choose_save)]:
             button = Q.QPushButton(label); button.clicked.connect(callback); layout.addWidget(button)
         self.form.addRow(row)
+        defaults = Q.QPushButton('Use C++ cube display defaults')
+        defaults.clicked.connect(self.cpp_defaults)
+        self.form.addRow(defaults)
         note = Q.QLabel('Scalar limits set the colors. Cut-plane coordinates are in angstrom. Paired .par files require integer bond scales and cannot store a cut plane.')
         note.setWordWrap(True); self.form.addRow(note)
 
@@ -37,7 +40,9 @@ class CubeControls(Section):
         return result
 
     def load(self, path):
-        settings = CubeSettings.load(path)
+        self.set_values(CubeSettings.load(path))
+
+    def set_values(self, settings):
         w = self.owner
         for widget, value in [(w.contours, settings.count), (w.iso_low, settings.iso[0]), (w.iso_high, settings.iso[1]),
                               (self.scalar_low, settings.scalar[0]), (self.scalar_high, settings.scalar[1]),
@@ -49,6 +54,11 @@ class CubeControls(Section):
             for widget, value in zip(self.plane, settings.plane):
                 widget.setValue(value)
         self.set_expanded(True)
+
+    def cpp_defaults(self):
+        self.set_values(CubeSettings())
+        self.owner.background.setCurrentIndex(self.owner.background.findData('legacy'))
+        self.owner.apply_view_settings()
 
     def save(self, path):
         self.values().save(path, paired=bool(self.owner.other_cube.text().strip()))

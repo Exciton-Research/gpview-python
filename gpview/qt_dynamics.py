@@ -58,11 +58,11 @@ class DynamicsMixin:
         self.dynamics_dock = Q.QDockWidget('Dynamics charts', self)
         self.dynamics_dock.setObjectName('dynamicsCharts')
         self.addDockWidget(QtCore.Qt.DockWidgetArea.BottomDockWidgetArea, self.dynamics_dock)
+        self.tabifyDockWidget(self.job_dock, self.dynamics_dock)
         self.dynamics_dock.hide()
         self.dynamics_controls = DynamicsControls(self)
-        scroll = Q.QScrollArea(); scroll.setWidgetResizable(True); scroll.setWidget(self.dynamics_controls)
-        self.dynamics_tab = scroll
-        self.controls.addTab(scroll, 'Dynamics')
+        self.dynamics_tab = self.dynamics_controls
+        self.controls.addTab(self.dynamics_tab, 'Dynamics')
 
     def show_dynamics_charts(self):
         if self.dynamics_data:
@@ -90,6 +90,13 @@ class DynamicsMixin:
             raise
         self.clear_dynamics()
         self.dynamics_data, self.dynamics_geometry = dataset, geometry
+        controls = self.dynamics_controls
+        controls.directory.setText(str(Path(directory).resolve()))
+        controls.dt.setValue(dataset.dt)
+        controls.coupling.setValue(options.get('nact',0))
+        controls.state.setValue(options.get('state',0))
+        for widget,value in zip(controls.pair,options.get('pair',(1,2))):
+            widget.setValue(value)
         body = Q.QWidget(); layout = Q.QVBoxLayout(body)
         self.dynamics_canvas = FigureCanvasQTAgg(dataset.fig)
         layout.addWidget(NavigationToolbar2QT(self.dynamics_canvas, body)); layout.addWidget(self.dynamics_canvas)
@@ -100,7 +107,10 @@ class DynamicsMixin:
         self.dynamics_controls.frame.setRange(1,dataset.count)
         self.dynamics_controls.frame.setValue(1)
         self.sync_dynamics(1)
+        if not self.running:
+            self.job_dock.hide()
         self.show_dynamics_charts()
+        self.resizeDocks([self.dynamics_dock],[260],QtCore.Qt.Orientation.Vertical)
         self.controls.setCurrentWidget(self.dynamics_tab)
 
     def sync_dynamics(self, value):

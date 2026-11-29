@@ -318,7 +318,7 @@ class MainWindow(ExportMixin, DynamicsMixin, WorkflowMenus, Q.QMainWindow):
         self.view_section = Section('Display')
         self.axes = Q.QCheckBox('Orientation axes')
         self.axes.setChecked(True)
-        self.background = self.combo([('Soft gray', 'soft'), ('White', 'white')])
+        self.background = self.combo([('Soft gray', 'soft'), ('White', 'white'), ('C++ light blue', 'legacy')])
         self.view_section.form.addRow(self.axes)
         self.view_section.form.addRow('Background', self.background)
         apply = Q.QPushButton('Apply appearance')
@@ -567,6 +567,11 @@ class MainWindow(ExportMixin, DynamicsMixin, WorkflowMenus, Q.QMainWindow):
 
     def open_path(self, path, update_analysis=True):
         try:
+            path = Path(path)
+            if path.suffix.lower() in ('.png','.jpg','.jpeg','.bmp','.tif','.tiff','.mp4','.avi','.ogv'):
+                if not path.is_file() or not QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(str(path.resolve()))):
+                    raise ValueError(f'Could not open exported file: {path}')
+                return
             self.load_path(path, update_analysis=update_analysis)
         except (OSError, ValueError) as exc:
             self.show_error(str(exc))
@@ -633,7 +638,7 @@ class MainWindow(ExportMixin, DynamicsMixin, WorkflowMenus, Q.QMainWindow):
             scene.fit()
             scene.renderers[0].GetActiveCamera().Zoom(.85)
         for renderer in scene.renderers:
-            renderer.SetBackground(*((.95,.96,.98) if self.background.currentData() == 'soft' else (1,1,1)))
+            renderer.SetBackground(*self.background_rgb())
         if self.axes.isChecked():
             scene.axes()
         self.current_path = path
@@ -688,6 +693,9 @@ class MainWindow(ExportMixin, DynamicsMixin, WorkflowMenus, Q.QMainWindow):
             self.scene.fit()
             self.scene.renderers[0].GetActiveCamera().Zoom(.85)
             self.scene.window.Render()
+
+    def background_rgb(self):
+        return {'soft':(.95,.96,.98),'white':(1,1,1),'legacy':(.9,.95,1)}[self.background.currentData()]
 
     def _build_camera_toolbar(self):
         toolbar = self.addToolBar('Camera')

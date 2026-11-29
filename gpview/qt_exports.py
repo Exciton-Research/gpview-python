@@ -84,7 +84,7 @@ class ExportMixin:
         request = {'view':{'style':self.style.currentData(), 'bond_mode':self.bonds.currentData(),
                            'labels':self.labels.isChecked(), 'charges':self.charges.isChecked(),
                            'vdw_overlay':self.vdw_overlay.isChecked(),
-                           'background':(.95,.96,.98) if self.background.currentData()=='soft' else (1,1,1),
+                           'background':self.background_rgb(),
                            'size':list(self.vtk_widget.GetRenderWindow().GetSize())}, 'axes':self.axes.isChecked()}
         if self.scene:
             camera = self.scene.renderers[0].GetActiveCamera()

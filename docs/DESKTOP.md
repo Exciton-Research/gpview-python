@@ -2,7 +2,7 @@
 
 The desktop uses native Qt Widgets and an embedded VTK viewport. Its calculations use the same Python analysis routines as the command-line application.
 
-The screenshots below show GPView Python **0.2.4** running on Linux with the bundled water RHF reference. They are application captures, including the Qt controls and VTK view. Click an image for its full resolution; widget appearance may differ on macOS and Windows. See [screenshot inputs and reproduction](ui/README.md). The water reference input is [`gpview/reference_data/water/wavefunction.fchk`](../gpview/reference_data/water/wavefunction.fchk).
+The screenshots below show GPView Python **0.2.5** running on Linux with the bundled water RHF reference. They are application captures, including the Qt controls and VTK view. Click an image for its full resolution; widget appearance may differ on macOS and Windows. See [screenshot inputs and reproduction](ui/README.md). The water reference input is [`gpview/reference_data/water/wavefunction.fchk`](../gpview/reference_data/water/wavefunction.fchk).
 
 ## View and analysis controls
 
@@ -53,3 +53,21 @@ This density cube was generated from the water reference with the **Wavefunction
 Plots are available from the **Plots** menu. The plot toolbar provides pan, zoom, reset and figure export. Broadening controls are shown for DOS and absorption spectra; they are hidden for matrix and optimization plots.
 
 The desktop changes do not alter wavefunction calculations. Numerical checks and offline C++ comparisons are included in the packaged-runtime validation.
+
+## C++ workflows, exports and dynamics
+
+The **Graphics** menu opens one or two cubes, DOS/spectrum plots, matrix contours/maps, dynamics runs and an ordered image-to-movie dialog. The **Analysis** menu selects the existing sidebar analyses, including cube arithmetic. See the [complete menu mapping and controlled rendering comparison](GUI_PARITY.md).
+
+In **Analysis → Cube analysis**, choose square, scale, sum, difference or unit conversion. Pair operations require the same grid, origin, axes, atom count and units. RDG expects a gradient-magnitude cube followed by a density cube and rejects zero-density voxels. The selected input fields are one-based. Run creates a separate output; input files cannot be replaced.
+
+![Cube arithmetic in the Qt Analysis sidebar](ui/cube-analysis.png)
+
+**View → Advanced cube settings** exposes scalar color ranges, bond/hydrogen scales and cut-plane origin/normal in angstrom. Load and save legacy `.par` files here. Paired parameter files require integer bond scales and cannot store a cut plane. **Use C++ cube display defaults** restores the legacy display settings; the camera is retained when applying appearance.
+
+**File** offers geometry-to-XYZ, FCHK Mulliken-charge, trajectory movie and all-frame image exports. Trajectory export uses all frames, current molecule appearance and camera. **Graphics → Images to movie** lets you add, remove and reorder image files explicitly; every image must have the same dimensions. AVI, MP4 and OGV outputs support encoding quality and frame rate. Exported images and movies in Workspace open through the operating system's associated viewer. XYZ/movie outputs are replaced only after successful writing; cancellation of a frame series may leave the already completed PNGs.
+
+![Ordered movie frame selection and encoding controls](ui/movie-export.png)
+
+**Dynamics** accepts a GPV-ESMD run directory, time step, NACT/probability channels and one-based bond atom indices. Geometry defaults to `gpv_geom_ang.xyz`; available energy/population/NACT/probability/average tables are detected, with optional path overrides. The VTK molecule, frame control and chart cursors follow the same frame. **Show synchronized charts** reopens the charts dock. Opening an unrelated geometry clears the dynamics association.
+
+![Qt dynamics controls with synchronized VTK geometry and population charts](ui/dynamics.png)
